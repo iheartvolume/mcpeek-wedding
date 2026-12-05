@@ -43,7 +43,7 @@ export const site: SiteContent = {
   },
 
   // Shown in the footer and on the FAQs page.
-  contactEmail: "[contact email]",
+  contactEmail: "mcpeekwedding2027@gmail.com",
 
   // A short notice shown at the top of the home page. Leave "" to hide it.
   announcement: "",
@@ -397,22 +397,80 @@ export const site: SiteContent = {
     buttonLabel: "View our registry",
   },
 
-  /* --- FAQs ------------------------------------------------------------ */
+  /* --- FAQs ------------------------------------------------------------
+     Each answer "a" is one paragraph (text in quotes) or a list of them.
+     attire: true also shows every event's dress code from the Schedule
+     (so the two pages always match) and the attire guide link below. */
   faqs: {
     title: "Questions & Answers",
-    intro: "[A short line inviting guests to reach out with anything else.]",
+    intro: "Here are answers to the questions we hear most. If you don’t see yours, just ask!",
     items: [
-      { q: "What should I wear?", a: "[Dress code details.]" },
+      {
+        q: "How and when should I RSVP?",
+        a: "Formal invitations will be sent in mid-2027 and will include RSVP details and the deadline.",
+      },
+      {
+        q: "What should I wear?",
+        a: "Here’s what we suggest for each event:",
+        attire: true,
+      },
       {
         q: "What will the weather be like?",
-        a: "Late October in Chicago is crisp and changeable: cool days, chilly evenings, and sometimes wind or rain. Please bring a warm coat and comfortable shoes for walking between the car and the church.",
+        a: "Late October in Chicago is crisp and changeable: cool days, chilly evenings, and sometimes wind or rain. Please bring a warm coat.",
       },
-      { q: "Can I bring my children?", a: "[Kids policy. Your invitation will list everyone who is invited.]" },
-      { q: "Can I bring a guest?", a: "[Plus-one policy. Your invitation will show if a guest is included.]" },
-      { q: "Where should I park?", a: "[Parking details for the ceremony and reception.]" },
-      { q: "Is the venue accessible?", a: "[Accessibility details: step-free entry, seating, restrooms.]" },
-      { q: "Who can I contact with questions?", a: "Email us anytime at the address below and we'll get back to you." },
+      {
+        q: "What should I expect from the ceremony?",
+        a: "Our ceremony is a full Lutheran worship service with Holy Communion, and it will last about an hour. All are welcome, whatever your faith background.",
+      },
+      {
+        q: "Do I have to take communion?",
+        a: "Not at all. Trinity practices an open table, so all who wish to receive communion may do so. You are also welcome to come forward for a blessing instead, or to remain in your seat. Any of these is completely comfortable and appropriate, and we’re simply glad you’re there.",
+      },
+      {
+        q: "Can I take photos or videos during the ceremony?",
+        a: "Please don’t. We ask that all phones and cameras stay put away for the entire ceremony. Our photographer has it covered, and what we’d love most from you is your full attention.",
+      },
+      {
+        q: "Will there be food and drinks at the reception?",
+        a: "Yes! A cocktail hour and dinner will follow the ceremony. More details on food to come.",
+      },
+      {
+        q: "Can I bring my children?",
+        a: "Your invitation will be addressed to everyone we’re able to host. If your children are invited, their names will be on it. Thank you so much for understanding!",
+      },
+      {
+        q: "Can I bring a guest?",
+        a: "If a guest is included, your invitation will say so, and you’ll be able to add them when you RSVP. Thank you so much for understanding!",
+      },
+      {
+        q: "Where should I park?",
+        a: "There’s ample parking in front of and behind Trinity. If the lot is full, you may park along the side streets near the church.",
+      },
+      {
+        q: "Is the venue accessible?",
+        a: "Yes, Trinity is an accessible venue. If you use a mobility device or are unable to climb stairs, please enter through the front of the church, where the circular drive is, and take the elevator up to the sanctuary level.",
+      },
+      {
+        q: "Who can I contact with questions?",
+        a: "Email us anytime at the address below and we’ll get back to you.",
+      },
     ],
+
+    // The pop-up opened from "What should I wear?".
+    attireGuide: {
+      linkLabel: "What is semi-formal/cocktail attire?",
+      title: "Semi-Formal, Dressy Casual, or Cocktail",
+      // Image file in src/assets/images/.
+      image: "attire-semi-formal.webp",
+      imageAlt:
+        "Fashion sketch of semi-formal attire: a man in a brown suit with an optional tie, and a woman in a green knee-length cocktail dress.",
+      body: "All of these terms mean essentially the same thing – you should be dressed for a nice occasion, but you can get more creative in defining what that means to you. For suits, you can get more playful with colors or even introduce a subtle print with your shirt, tie or pocket square. With cocktail attire, ties are actually optional but a suit or sport coat is still preferred. Formal pantsuits, two-piece skirt sets or cocktail dresses work well for this dress code, but keep in mind that the dress length should be just above the knee or longer. Take the time of day into account, as well. Darker fabrics are appropriate for evening weddings, while lighter colors and fabrics are okay for daytime events.",
+      sourceLabel: "Source:",
+      sourceName: "Wed Society San Antonio",
+      sourceUrl: "https://sanantonio.wedsociety.com/article/wedding-guest-attire-and-wedding-dress-codes/",
+      newTabHint: "(opens in a new tab)",
+      closeLabel: "Close",
+    },
   },
 
   /* --- RSVP ------------------------------------------------------------ */

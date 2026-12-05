@@ -1,10 +1,19 @@
 ---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageTitle from "../components/PageTitle.astro";
+import Swatches from "../components/Swatches.astro";
 import { site } from "../content/site";
 import { isPlaceholder } from "../lib/helpers";
 
-const { faqs, contactEmail } = site;
+const { faqs, contactEmail, schedule } = site;
+const guide = faqs.attireGuide;
+const paragraphs = (a: string | string[]) => (Array.isArray(a) ? a : [a]);
+const attireEvents = schedule.events.filter((e) => e.dressCode && !isPlaceholder(e.dressCode));
+
+const images = import.meta.glob<{ default: ImageMetadata }>("../assets/images/*.{jpg,jpeg,png,webp,avif}", { eager: true });
+const guideImage = Object.entries(images).find(([path]) => path.endsWith(`/${guide.image}`))?.[1].default;
 ---
 
 <BaseLayout title={faqs.title}>
@@ -15,7 +24,30 @@ const { faqs, contactEmail } = site;
         faqs.items.map((item) => (
           <details>
             <summary>{item.q}</summary>
-            <p>{item.a}</p>
+            <div class="answer">
+              {paragraphs(item.a).map((p) => (
+                <p>{p}</p>
+              ))}
+              {item.attire && (
+                <>
+                  {attireEvents.map((e) => (
+                    <div class="attire">
+                      <p>
+                        <strong>{e.name}:</strong> {e.dressCode}
+                      </p>
+                      {e.swatches && e.swatches.length > 0 && (
+                        <Swatches colors={e.swatches} label={schedule.labels.swatches} />
+                      )}
+                    </div>
+                  ))}
+                  <p>
+                    <button type="button" class="link-button" data-open-guide aria-haspopup="dialog">
+                      {guide.linkLabel}
+                    </button>
+                  </p>
+                </>
+              )}
+            </div>
           </details>
         ))
       }
@@ -24,7 +56,68 @@ const { faqs, contactEmail } = site;
       </p>
     </section>
   </div>
+
+  <!-- Attire guide pop-up. Closes with the X, Escape, or a click outside it. -->
+  <dialog class="guide" aria-labelledby="guide-title" data-guide>
+    <div class="guide-inner">
+      <button type="button" class="close" data-close-guide aria-label={guide.closeLabel}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"></path>
+        </svg>
+      </button>
+      <h2 id="guide-title" class="script">{guide.title}</h2>
+      {
+        guideImage && (
+          <Image
+            src={guideImage}
+            alt={guide.imageAlt}
+            widths={[400, 700, 1024].filter((w) => w <= guideImage.width)}
+            sizes="(min-width: 40rem) 22rem, 80vw"
+            format="webp"
+            quality={80}
+            loading="lazy"
+            decoding="async"
+            class="guide-image"
+          />
+        )
+      }
+      <p>{guide.body}</p>
+      <p class="source">
+        {guide.sourceLabel}{" "}
+        <a href={guide.sourceUrl} target="_blank" rel="noopener">
+          {guide.sourceName}
+          <span class="visually-hidden"> {guide.newTabHint}</span>
+        </a>
+      </p>
+    </div>
+  </dialog>
 </BaseLayout>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("[data-guide]");
+  let opener: HTMLElement | null = null;
+
+  function open(trigger: HTMLElement) {
+    if (!dialog) return;
+    opener = trigger;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", ""); // very old browsers: shown as a fixed panel
+  }
+
+  function close() {
+    if (!dialog) return;
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-open-guide]").forEach((b) => b.addEventListener("click", () => open(b)));
+  dialog?.querySelector("[data-close-guide]")?.addEventListener("click", close);
+  // A click on the backdrop lands on the dialog element itself, outside its inner panel.
+  dialog?.addEventListener("click", (e) => {
+    if (e.target === dialog) close();
+  });
+  dialog?.addEventListener("close", () => opener?.focus());
+</script>
 
 <style>
   details {
@@ -64,12 +157,128 @@ const { faqs, contactEmail } = site;
     transform: rotate(45deg);
   }
 
-  details p {
-    padding-bottom: var(--space-2);
+  .answer {
+    padding-bottom: var(--space-3);
+  }
+
+  .answer > * + * {
+    margin-top: var(--space-2);
+  }
+
+  .answer p {
+    margin-bottom: 0;
+  }
+
+  .attire :global(.swatches) {
+    margin-left: 0;
+  }
+
+  /* A button that looks like a text link. */
+  .link-button {
+    padding: 0.25rem 0;
+    min-height: 44px;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    cursor: pointer;
   }
 
   .contact {
     margin-top: var(--space-3);
     text-align: center;
+  }
+
+  /* --- Attire guide pop-up --------------------------------------------- */
+  .guide {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: 300;
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius);
+    background: var(--surface-card);
+    color: var(--text-on-card);
+    overflow: auto;
+  }
+
+  /* Older browsers without <dialog> support would otherwise always show it. */
+  .guide:not([open]) {
+    display: none;
+  }
+
+  /* Literal color: ::backdrop can't read the tokens in older browsers. */
+  .guide::backdrop {
+    background: rgba(30, 6, 6, 0.72);
+  }
+
+  .guide[open] {
+    animation: guide-in var(--duration-soft) var(--ease-soft);
+  }
+
+  .guide-inner {
+    position: relative;
+    padding: var(--space-4) var(--space-3) var(--space-3);
+    text-align: center;
+  }
+
+  .guide-inner p {
+    text-align: left;
+  }
+
+  .close {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--text-on-card);
+    cursor: pointer;
+  }
+
+  .guide h2 {
+    padding-inline: 2rem;
+  }
+
+  .guide-image {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    margin: 0 auto var(--space-3);
+    border: 1px solid var(--border-card);
+  }
+
+  .source {
+    font-size: var(--text-sm);
+    font-style: italic;
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+
+  @keyframes guide-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .guide-inner {
+      padding: var(--space-4);
+    }
   }
 </style>

@@ -1,0 +1,29 @@
+---
+/* A thin framed bar of color blocks (e.g. suggested attire colors).
+   Each color names a --swatch-… variable in tokens.css. */
+interface Props {
+  colors: { label: string; color: string }[];
+  label: string;
+}
+const { colors, label } = Astro.props;
+---
+
+<span class="swatches" role="img" aria-label={`${label}: ${colors.map((c) => c.label).join(", ")}`}>
+  {colors.map((c) => <span class="swatch" title={c.label} style={`background: var(--swatch-${c.color})`} />)}
+</span>
+
+<style>
+  .swatches {
+    display: flex;
+    max-width: 18rem;
+    height: 1.75rem;
+    margin: var(--space-2) auto 0;
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .swatch {
+    flex: 1;
+  }
+</style>

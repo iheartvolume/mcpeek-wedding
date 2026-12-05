@@ -125,7 +125,23 @@ export interface SiteContent {
     mapTitle: string;
   };
   registry: { title: string; message: string; url: string; buttonLabel: string };
-  faqs: { title: string; intro: string; items: { q: string; a: string }[] };
+  faqs: {
+    title: string;
+    intro: string;
+    items: { q: string; a: string | string[]; attire?: boolean }[];
+    attireGuide: {
+      linkLabel: string;
+      title: string;
+      image: string;
+      imageAlt: string;
+      body: string;
+      sourceLabel: string;
+      sourceName: string;
+      sourceUrl: string;
+      newTabHint: string;
+      closeLabel: string;
+    };
+  };
   rsvp: { title: string; heading: string; message: string };
   notFound: { title: string; heading: string; message: string; linkLabel: string };
   footer: { contactLabel: string };

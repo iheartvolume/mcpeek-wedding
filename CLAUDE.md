@@ -24,13 +24,15 @@ src/layouts/BaseLayout.astro   page shell; has a named slot "before" (top of <bo
 src/pages/*.astro        one file per page: index, our-story, schedule, travel,
                          registry, faqs, rsvp, 404
 src/components/          Nav, Footer, PageTitle, Announcement, Intro (envelope),
-                         LeafCanvas + LeafBed (leaves), CandleGlow, StoryPhoto
+                         LeafCanvas + LeafBed (leaves), CandleGlow, StoryPhoto,
+                         Swatches (attire color bar, used on Schedule and FAQs)
 src/scripts/leaves.ts    leaf physics and pile engine (plain canvas)
 src/scripts/leaf-sprites.ts   leaf shapes drawn in code; optional PNG sprites
 src/lib/helpers.ts       href() (adds the base path), date formatting, isPlaceholder()
 src/lib/dates.ts         dependency-free date helpers, safe to use in browser scripts
 src/assets/fonts/        self-hosted WOFF2 fonts (Natique has been subset, see below)
 src/assets/photos/       Our Story photos (optimized at build time)
+src/assets/images/       other optimized images (e.g. the FAQ attire guide sketch)
 public/images/seal.webp  wax seal image used in the intro
 public/favicon.svg
 scripts/convert-natique.py   rebuilds the Natique WOFF2 from the original TTF
@@ -155,6 +157,15 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 - **Hotels:** each has a name (linked to its website), an address (linked to Google Maps), a phone number (a `tel:` link), and Parking, Breakfast, Location, and Good to know. The original brief's distance and price-tier fields were dropped, since the Location text covers distance.
 - **Map:** Katie's map is a `maps.app.goo.gl` short link, which is blocked from the cloud environment, so it couldn't be turned into an embed. The page shows an "Open our map in Google Maps" button until `mapEmbedUrl` is set.
 
+**FAQs**
+- **Questions:** twelve, each in a native `<details>` accordion. Their order is set in `site.ts`, and the answers are Katie's wording with light polish.
+- **"What should I wear?"** has `attire: true`, so it pulls each event's dress code and color bar straight from the Schedule data. Both pages always match, and no copy is duplicated.
+- **Attire guide pop-up:**
+  - It is a native `<dialog>` opened from a link-styled button. It closes with the X, Escape, or a click on the backdrop, and focus returns to the link.
+  - The illustration, text, and source credit come from Wed Society San Antonio, with a link to the original article.
+  - The image lives in `src/assets/images/`.
+- **Contact email:** `mcpeekwedding2027@gmail.com`, set in `site.contactEmail`. It is intentionally public, and the footer and FAQs both use it.
+
 **General**
 - No analytics or tracking.
 - Respect `prefers-reduced-motion` everywhere.
@@ -168,7 +179,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 - Ask only when genuinely blocked. Otherwise pick a sensible default and say so in one line.
 - **Placeholders must look like placeholders:** put them in `[square brackets]`. `isPlaceholder()` treats `""` or anything starting with `[` as a placeholder.
 - **Never hardcode** colors or fonts in components; use `tokens.css`. Never hardcode copy; use `site.ts`.
-  - Known exceptions: `public/favicon.svg` has hardcoded hex colors because it's a standalone asset. The seal is an image.
+  - Known exceptions: `public/favicon.svg` has hardcoded hex colors because it's a standalone asset. The seal is an image. The FAQ pop-up's `::backdrop` uses a literal rgba, because older browsers don't pass CSS variables to `::backdrop`.
 - **Repo safety:** the repo is public. Never commit real guest names, addresses, emails, invite codes, or keys. Only fictional seed households may live in the repo; see `SECRETS.md`.
 - **Publishing:** the owner says "publish", and then `main` is fast-forwarded from the working branch, which triggers the deploy. Don't push to `main` without that go-ahead, and confirm the deploy run succeeded.
 
@@ -207,18 +218,17 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 
 ## 6. Unfinished, open questions, known issues
 
-- **Step 3:** Our Story and Schedule are done, and Travel is mostly done (see below). Still to polish: FAQs, Registry, and the RSVP placeholder. Do one page at a time, as the owner directs.
+- **Step 3:** Our Story, Schedule, and FAQs are done, and Travel is mostly done (see below). Still to polish: Registry and the RSVP placeholder. Do one page at a time, as the owner directs.
 - **Step 4 not started:**
   - The data model (households, guests, events, invitations, rsvps) in Supabase.
   - Two fictional seed households: one with a plus-one, one with a child.
   - The demo welcome stub: a URL demo code that shows "Welcome, [household]" and only that household's events.
 - **Phase 2 not started:** invite codes, RSVP per person per event, meals and dietary needs, song requests, address confirmation, an admin dashboard with CSV export, emails and reminders, and .ics calendar files. The Supabase keep-alive Action is not built yet either.
 - **Content still placeholder in `site.ts`:**
-  - The contact email
   - The schedule intro line. The Farewell Brunch venue reads "TBD" until it's decided.
   - Travel: `mapEmbedUrl` (a button to the Google Maps link stands in for now). Eat & Explore is empty and hidden until Katie sends places.
   - `registry.url`
-  - Most FAQ answers (the weather answer is real) and the RSVP message
+  - The RSVP message
 - **Waiting on the owner:** optional watercolor leaf sprite PNGs. The owner said they will come back to these; they would go in `leaves.spriteImages`.
 - **Domain:** not connected yet; see section 7.
 - **Testing gap:** everything was checked only in headless Chromium at 390px and 1280px wide. **It has not been verified on real iOS or Android devices or in Safari.** The 3D envelope fold is the riskiest part.
