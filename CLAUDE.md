@@ -183,8 +183,14 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 - **This is a staging table.** Step 4's households and guests tables will be filled from it later, deduplicated by hand. Duplicate submissions are expected.
 - **Spam:** a hidden honeypot field (bots that fill it see success, and nothing is sent). Add Cloudflare Turnstile only if spam actually appears.
 - **Not connected until configured:** while `supabase/public-config.json` is empty, a submit shows "This form isn't connected yet" and sends nothing.
-- **Tested** against a mocked Supabase in headless Chromium. Not yet tested against the real project.
-- **⚠ Unsure:** whether the cloud environment can reach Katie's `*.supabase.co` host to verify the live setup. It may need a network allowance.
+- **Live project:** `https://tokusxxvcqdcxomybxto.supabase.co` (project ID `tokusxxvcqdcxomybxto`). Katie ran `schema.sql`.
+- **Verified against the real project**, without saving any rows:
+  - `keep_alive` returns 1.
+  - A read of `address_submissions` is refused (permission denied).
+  - An invalid insert reaches the table and is rejected by the email check.
+  - A browser fetch from a web page works, so cross-site requests aren't blocked.
+  - A full real submission hasn't been made; Katie can send one herself and delete it in the Table Editor.
+- **Network:** the default cloud environment blocks `*.supabase.co`. A personal environment named **mcpeek-wedding** allows `tokusxxvcqdcxomybxto.supabase.co`, so start sessions for this repo in that environment to reach the database.
 
 **General**
 - No analytics or tracking.
@@ -239,12 +245,12 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 ## 6. Unfinished, open questions, known issues
 
 - **Step 3:** Our Story, Schedule, and FAQs are done, and Travel is mostly done (see below). Still to polish: Registry and the RSVP placeholder. Do one page at a time, as the owner directs.
-- **Guest address form:** built, waiting on Katie to create the Supabase project, run `supabase/schema.sql`, and fill in `supabase/public-config.json`.
+- **Guest address form:** built and connected to the live Supabase project.
 - **Step 4 not started:**
   - The data model (households, guests, events, invitations, rsvps) in Supabase.
   - Two fictional seed households: one with a plus-one, one with a child.
   - The demo welcome stub: a URL demo code that shows "Welcome, [household]" and only that household's events.
-- **Phase 2 not started:** invite codes, RSVP per person per event, meals and dietary needs, song requests, address confirmation, an admin dashboard with CSV export, emails and reminders, and .ics calendar files. The Supabase keep-alive Action is not built yet either.
+- **Phase 2 not started:** invite codes, RSVP per person per event, meals and dietary needs, song requests, address confirmation, an admin dashboard with CSV export, emails and reminders, and .ics calendar files.
 - **Content still placeholder in `site.ts`:**
   - The schedule intro line. The Farewell Brunch venue reads "TBD" until it's decided.
   - Travel: `mapEmbedUrl` (a button to the Google Maps link stands in for now). Eat & Explore is empty and hidden until Katie sends places.
