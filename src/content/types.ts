@@ -142,6 +142,30 @@ export interface SiteContent {
       closeLabel: string;
     };
   };
+  addressForm: {
+    pageTitle: string;
+    full: { heading: string; intro: string };
+    email: { heading: string; intro: string; updateToggle: string };
+    labels: {
+      name: string;
+      email: string;
+      line1: string;
+      line2: string;
+      city: string;
+      state: string;
+      postal: string;
+      country: string;
+      note: string;
+      submit: string;
+      sending: string;
+    };
+    defaultCountry: string;
+    privacy: string;
+    successHeading: string;
+    successText: string;
+    errorText: string;
+    notConnected: string;
+  };
   rsvp: { title: string; heading: string; message: string };
   notFound: { title: string; heading: string; message: string; linkLabel: string };
   footer: { contactLabel: string };

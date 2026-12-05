@@ -1,0 +1,10 @@
+---
+/* Standalone: sent to guests by link only. No navigation to the rest of the site. */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AddressForm from "../components/AddressForm.astro";
+import { site } from "../content/site";
+---
+
+<BaseLayout title={site.addressForm.pageTitle} bare>
+  <AddressForm version="full" />
+</BaseLayout>

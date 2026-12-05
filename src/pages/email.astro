@@ -1,0 +1,10 @@
+---
+/* Standalone: for guests whose mailing address you already have. Sent by link only. */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AddressForm from "../components/AddressForm.astro";
+import { site } from "../content/site";
+---
+
+<BaseLayout title={site.addressForm.pageTitle} bare>
+  <AddressForm version="email" />
+</BaseLayout>

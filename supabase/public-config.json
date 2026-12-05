@@ -1,0 +1,5 @@
+{
+  "_note": "Public values only. The publishable (anon) key is designed to be visible in the browser; row level security keeps guest data unreadable. NEVER put the secret or service_role key here.",
+  "url": "",
+  "publishableKey": ""
+}

@@ -1,0 +1,339 @@
+---
+/* Guest mailing address form. Sends straight to Supabase (insert-only; see
+   supabase/schema.sql). "full" asks for an address; "email" asks only for name
+   and email, with an optional section to update an address. */
+import { site } from "../content/site";
+import { coupleNames, formatLongDate } from "../lib/helpers";
+import backend from "../../supabase/public-config.json";
+
+interface Props {
+  version: "full" | "email";
+}
+
+const { version } = Astro.props;
+const f = site.addressForm;
+const L = f.labels;
+const copy = version === "full" ? f.full : f.email;
+const endpoint = backend.url ? `${backend.url.replace(/\/$/, "")}/rest/v1/address_submissions` : "";
+
+// Address inputs, in order. "required" applies to the address link; on the
+// email-only link they become required only when "update" is opened.
+const addressFields = [
+  { name: "address_line1", label: L.line1, autocomplete: "address-line1", max: 200, wide: true, required: true },
+  { name: "address_line2", label: L.line2, autocomplete: "address-line2", max: 200, wide: true, required: false },
+  { name: "city", label: L.city, autocomplete: "address-level2", max: 100, wide: false, required: true },
+  { name: "state", label: L.state, autocomplete: "address-level1", max: 100, wide: false, required: false },
+  { name: "postal_code", label: L.postal, autocomplete: "postal-code", max: 20, wide: false, required: true },
+  { name: "country", label: L.country, autocomplete: "country-name", max: 100, wide: false, required: true },
+];
+---
+
+<div class="container">
+  <section class="card form-card" aria-labelledby="form-heading">
+    <p class="label eyebrow">{coupleNames}<br />{formatLongDate(site.weddingDate)}</p>
+
+    <div data-form-view>
+      <h1 id="form-heading" class="script">{copy.heading}</h1>
+      <p class="intro">{copy.intro}</p>
+      <div class="divider" aria-hidden="true"><span></span></div>
+
+      <form
+        data-address-form
+        data-version={version}
+        data-endpoint={endpoint}
+        data-key={backend.publishableKey}
+        data-sending={L.sending}
+        novalidate
+      >
+        <div class="field">
+          <label for="full_name">{L.name}</label>
+          <input id="full_name" name="full_name" type="text" autocomplete="name" required maxlength="200" />
+        </div>
+
+        <div class="field">
+          <label for="email">{L.email}</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="320" />
+        </div>
+
+        {
+          version === "full" ? (
+            <fieldset class="address" data-address-fields>
+              <legend class="visually-hidden">{L.line1}</legend>
+              {addressFields.map((a) => (
+                <div class:list={["field", a.wide && "wide"]}>
+                  <label for={a.name}>{a.label}</label>
+                  <input
+                    id={a.name}
+                    name={a.name}
+                    type="text"
+                    autocomplete={a.autocomplete}
+                    maxlength={a.max}
+                    required={a.required}
+                    value={a.name === "country" ? f.defaultCountry : undefined}
+                  />
+                </div>
+              ))}
+            </fieldset>
+          ) : (
+            <details class="update" data-address-toggle>
+              <summary>{f.email.updateToggle}</summary>
+              <fieldset class="address" data-address-fields>
+                <legend class="visually-hidden">{f.email.updateToggle}</legend>
+                {addressFields.map((a) => (
+                <div class:list={["field", a.wide && "wide"]}>
+                  <label for={a.name}>{a.label}</label>
+                  <input
+                    id={a.name}
+                    name={a.name}
+                    type="text"
+                    autocomplete={a.autocomplete}
+                    maxlength={a.max}
+                    required={false}
+                    value={a.name === "country" ? f.defaultCountry : undefined}
+                  />
+                </div>
+              ))}
+              </fieldset>
+            </details>
+          )
+        }
+
+        <div class="field">
+          <label for="note">{L.note}</label>
+          <textarea id="note" name="note" rows="3" maxlength="1000"></textarea>
+        </div>
+
+        <!-- Spam trap: hidden from people, tempting to bots. -->
+        <div class="trap" aria-hidden="true">
+          <label for="company">Company</label>
+          <input id="company" name="company" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <p class="error" role="alert" data-error hidden>
+          <span data-error-text>{f.errorText}</span>{" "}
+          <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+        </p>
+        <p class="error" role="alert" data-not-connected hidden>{f.notConnected}</p>
+
+        <button type="submit" class="button submit" data-submit>{L.submit}</button>
+        <p class="privacy">{f.privacy}</p>
+      </form>
+    </div>
+
+    <div class="success" data-success hidden>
+      <h1 class="script" tabindex="-1" data-success-heading>{f.successHeading}</h1>
+      <div class="divider" aria-hidden="true"><span></span></div>
+      <p>{f.successText}</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-address-form]");
+
+  if (form) {
+    const view = document.querySelector<HTMLElement>("[data-form-view]")!;
+    const success = document.querySelector<HTMLElement>("[data-success]")!;
+    const error = form.querySelector<HTMLElement>("[data-error]")!;
+    const notConnected = form.querySelector<HTMLElement>("[data-not-connected]")!;
+    const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
+    const toggle = form.querySelector<HTMLDetailsElement>("[data-address-toggle]");
+    const version = form.dataset.version === "email" ? "email" : "full";
+    const requiredWhenUpdating = ["address_line1", "city", "postal_code", "country"];
+
+    // Email-only version: the address becomes required only if they open "update".
+    toggle?.addEventListener("toggle", () => {
+      for (const name of requiredWhenUpdating) {
+        const input = form.elements.namedItem(name) as HTMLInputElement | null;
+        if (input) input.required = toggle.open;
+      }
+    });
+
+    const value = (name: string) => {
+      const el = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      const v = el?.value.trim() ?? "";
+      return v === "" ? null : v;
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      notConnected.hidden = true;
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const showSuccess = () => {
+        view.hidden = true;
+        success.hidden = false;
+        success.querySelector<HTMLElement>("[data-success-heading]")?.focus();
+      };
+
+      // A bot filled the hidden field: pretend it worked, send nothing.
+      if (value("company")) {
+        showSuccess();
+        return;
+      }
+
+      const { endpoint, key } = form.dataset;
+      if (!endpoint || !key) {
+        notConnected.hidden = false;
+        return;
+      }
+
+      const includeAddress = version === "full" || (toggle?.open ?? false);
+      const payload = {
+        form_version: version,
+        full_name: value("full_name"),
+        email: value("email"),
+        address_line1: includeAddress ? value("address_line1") : null,
+        address_line2: includeAddress ? value("address_line2") : null,
+        city: includeAddress ? value("city") : null,
+        state: includeAddress ? value("state") : null,
+        postal_code: includeAddress ? value("postal_code") : null,
+        country: includeAddress ? value("country") : null,
+        note: value("note"),
+      };
+
+      const label = submit.textContent;
+      submit.disabled = true;
+      submit.textContent = form.dataset.sending ?? label;
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        showSuccess();
+      } catch {
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+        submit.textContent = label;
+      }
+    });
+  }
+</script>
+
+<style>
+  .form-card {
+    margin-top: var(--space-2);
+  }
+
+  .eyebrow,
+  .form-card h1,
+  .intro,
+  .success {
+    text-align: center;
+  }
+
+  .eyebrow {
+    margin-bottom: var(--space-2);
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .address {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  label {
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.65rem 0.8rem;
+    font: inherit;
+    font-size: max(1rem, 16px); /* 16px+ stops iPhones zooming in */
+    color: var(--text-on-card);
+    background: var(--surface-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius);
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--focus-ring-on-card);
+    outline-offset: 1px;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .update summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .update[open] summary {
+    margin-bottom: var(--space-2);
+  }
+
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .error {
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--text-on-card);
+    border-radius: var(--radius);
+  }
+
+  .submit {
+    justify-self: center;
+    min-width: 12rem;
+    cursor: pointer;
+  }
+
+  .submit:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .privacy {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-style: italic;
+    text-align: center;
+  }
+
+  @media (min-width: 40rem) {
+    .address {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .address :global(.wide) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -22,7 +22,7 @@ src/styles/tokens.css    ALL colors and fonts as CSS variables (edit here)
 src/styles/global.css    shared layout, the peach .card, buttons, reduced-motion rules
 src/layouts/BaseLayout.astro   page shell; has a named slot "before" (top of <body>)
 src/pages/*.astro        one file per page: index, our-story, schedule, travel,
-                         registry, faqs, rsvp, 404
+                         registry, faqs, rsvp, 404, plus standalone address and email
 src/components/          Nav, Footer, PageTitle, Announcement, Intro (envelope),
                          LeafCanvas + LeafBed (leaves), CandleGlow, StoryPhoto,
                          Swatches (attire color bar, used on Schedule and FAQs)
@@ -33,10 +33,14 @@ src/lib/dates.ts         dependency-free date helpers, safe to use in browser sc
 src/assets/fonts/        self-hosted WOFF2 fonts (Natique has been subset, see below)
 src/assets/photos/       Our Story photos (optimized at build time)
 src/assets/images/       other optimized images (e.g. the FAQ attire guide sketch)
+src/components/AddressForm.astro  guest mailing address form (used by /address/ and /email/)
+supabase/schema.sql      database setup (run once in the Supabase SQL Editor)
+supabase/public-config.json  Supabase project URL + publishable key (public values only)
 public/images/seal.webp  wax seal image used in the intro
 public/favicon.svg
 scripts/convert-natique.py   rebuilds the Natique WOFF2 from the original TTF
 .github/workflows/deploy.yml build and deploy to GitHub Pages on push to main
+.github/workflows/keep-supabase-awake.yml  pings Supabase every 3 days
 README.md, SECRETS.md    owner-facing instructions; where secrets will live
 ```
 
@@ -57,10 +61,10 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 - **Preview the build:** `npx astro preview`.
 - **Deploy:** every push to `main` runs `.github/workflows/deploy.yml`, which builds and publishes to GitHub Pages. Nothing else is needed.
 - **Base path:** `astro.config.ts` reads `domain` from `site.ts`. When it is empty, the base is `/mcpeek-wedding` on `iheartvolume.github.io`. When it is set, the base becomes `/` on that domain.
-- **Locked Phase 2 backend (approved, nothing built yet):**
+- **Backend (Supabase): started early for the guest address form.** The rest of Phase 2 is not built yet. The approved plan:
   - **Supabase:** Postgres with row level security plus Edge Functions. Guest data must never be readable without a valid invite code.
   - **Resend** for emails.
-  - **A scheduled GitHub Action** to ping Supabase so the free project doesn't pause after a week of inactivity. The owner approved this approach.
+  - **A scheduled GitHub Action** (`keep-supabase-awake.yml`) to ping Supabase every 3 days so the free project doesn't pause after a week of inactivity. It skips itself until `supabase/public-config.json` is filled in. GitHub disables scheduled workflows after 60 days with no commits; re-enable it from the Actions tab if that happens.
   - **Cost:** $0/month.
 - **GitHub Pages setup (already done):**
   - The repo was made **public**, because Pages on a private repo needs a paid plan.
@@ -166,6 +170,22 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
   - The image lives in `src/assets/images/`.
 - **Contact email:** `mcpeekwedding2027@gmail.com`, set in `site.contactEmail`. It is intentionally public, and the footer and FAQs both use it.
 
+**Guest address form (pulled forward from Phase 2 at Katie's request)**
+- **Purpose:** collect names, emails, and mailing addresses before invitations go out. Katie sends the links to invitees herself.
+- **Two standalone pages:** `/address/` (name, email, address) and `/email/` (name and email, plus an optional "Moved recently?" address section).
+  - They use `BaseLayout` with `bare`: no nav, footer, or skip link, no links to other pages, and `noindex, nofollow`. The only link on them is the contact email shown in the error message.
+  - Nothing on the site links to them.
+- **Why two links instead of a name dropdown:** Katie already has many addresses but needs emails, and she didn't want a "pick your name" list before invitations, because someone missing from the list could have their feelings hurt.
+- **Storage:** the `address_submissions` table (see `supabase/schema.sql`).
+  - Row level security plus column grants let the public key **insert only**. It can't read, update, or delete, and it can't set `id` or `created_at`.
+  - Database checks enforce length limits, an email format, and an address on `full` submissions.
+  - The browser POSTs to `/rest/v1/address_submissions` with `Prefer: return=minimal`.
+- **This is a staging table.** Step 4's households and guests tables will be filled from it later, deduplicated by hand. Duplicate submissions are expected.
+- **Spam:** a hidden honeypot field (bots that fill it see success, and nothing is sent). Add Cloudflare Turnstile only if spam actually appears.
+- **Not connected until configured:** while `supabase/public-config.json` is empty, a submit shows "This form isn't connected yet" and sends nothing.
+- **Tested** against a mocked Supabase in headless Chromium. Not yet tested against the real project.
+- **⚠ Unsure:** whether the cloud environment can reach Katie's `*.supabase.co` host to verify the live setup. It may need a network allowance.
+
 **General**
 - No analytics or tracking.
 - Respect `prefers-reduced-motion` everywhere.
@@ -219,6 +239,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 ## 6. Unfinished, open questions, known issues
 
 - **Step 3:** Our Story, Schedule, and FAQs are done, and Travel is mostly done (see below). Still to polish: Registry and the RSVP placeholder. Do one page at a time, as the owner directs.
+- **Guest address form:** built, waiting on Katie to create the Supabase project, run `supabase/schema.sql`, and fill in `supabase/public-config.json`.
 - **Step 4 not started:**
   - The data model (households, guests, events, invitations, rsvps) in Supabase.
   - Two fictional seed households: one with a plus-one, one with a child.
@@ -251,4 +272,5 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
   2. In GitHub, enter `mcpeek.wedding` under **Settings → Pages → Custom domain**. Tick **Enforce HTTPS** once it's offered, which can take up to a day.
   3. Put `mcpeek.wedding` in `domain:` in `src/content/site.ts` and push to `main`. This switches the base path from `/mcpeek-wedding` to `/`.
   - Because the site deploys through Actions, no `CNAME` file is needed in the repo.
-- **Secrets:** none exist yet. Phase 2 keys go in GitHub or Supabase secrets, never in the repo; see `SECRETS.md`.
+- **Secrets:** see `SECRETS.md`. The Supabase URL and publishable key are public and live in `supabase/public-config.json`. The secret/service_role key and the database password never go in the repo.
+- **Seeing form submissions:** Supabase → Table Editor → `address_submissions`, which can be exported to CSV.

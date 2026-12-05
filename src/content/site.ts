@@ -473,6 +473,45 @@ export const site: SiteContent = {
     },
   },
 
+  /* --- Mailing address form --------------------------------------------
+     Two standalone pages, sent only by link (not in the menu, hidden from
+     search engines, no links to the rest of the site):
+       /address/  name, email, and mailing address
+       /email/    name and email only, for guests whose address you have;
+                  they can open an optional "update my address" section.
+     Submissions go to Supabase (see supabase/schema.sql). */
+  addressForm: {
+    pageTitle: "Mailing Address",
+    full: {
+      heading: "Where should we send your invitation?",
+      intro: "We’re gathering mailing addresses and emails for our wedding invitations. It only takes a minute!",
+    },
+    email: {
+      heading: "Can we get your email?",
+      intro: "We already have your mailing address, but we’d love your email too so we can send you wedding updates.",
+      updateToggle: "Moved recently? Update your mailing address",
+    },
+    labels: {
+      name: "Your full name",
+      email: "Email",
+      line1: "Street address",
+      line2: "Apartment, suite, etc. (optional)",
+      city: "City",
+      state: "State / Province",
+      postal: "ZIP / Postal code",
+      country: "Country",
+      note: "Anything else we should know? (optional)",
+      submit: "Send",
+      sending: "Sending…",
+    },
+    defaultCountry: "United States",
+    privacy: "We’ll only use this for wedding mail and updates, and we won’t share it.",
+    successHeading: "Thank you!",
+    successText: "We’ve got your details. We can’t wait to celebrate with you.",
+    errorText: "Something went wrong and your details weren’t sent. Please try again in a moment, or email us at",
+    notConnected: "This form isn’t connected yet, so nothing was sent.",
+  },
+
   /* --- RSVP ------------------------------------------------------------ */
   rsvp: {
     title: "RSVP",

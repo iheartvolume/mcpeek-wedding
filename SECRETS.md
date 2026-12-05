@@ -1,21 +1,26 @@
 # Secrets and private data
 
-This repository may be public. **Never commit** real guest names, addresses,
-emails, invite codes, API keys, or service keys.
-
-## Where secrets will live (Phase 2)
-
-| Secret | Where it goes |
-|---|---|
-| Supabase service role key | Supabase Edge Function secrets only. Never in the browser or repo. |
-| Resend API key | Supabase Edge Function secrets. |
-| Supabase URL + anon (public) key | GitHub repository secrets, read at build time. The anon key is safe in the browser because row level security blocks direct reads of guest data. |
-| Keep-alive ping | GitHub Actions scheduled workflow using the GitHub secrets above. |
-
-Local development uses a `.env` file, which `.gitignore` already excludes.
-Only `.env.example` (no real values) may be committed.
+This repository is public. **Never commit** real guest names, addresses,
+emails, invite codes, or secret keys.
 
 ## Guest data
 
-Only the two fictional seed households may live in this repository.
-Real guest lists go straight into Supabase, never into a file here.
+- Real guest information goes **only into Supabase**, never into a file here.
+- The guest address form (`/address/` and `/email/`) sends submissions straight
+  to the `address_submissions` table. The website can **add** rows but can
+  never **read** them. To see them, log in to Supabase → Table Editor →
+  `address_submissions` (you can export to CSV there).
+- Only the fictional seed households (Step 4) may live in this repository.
+
+## Keys: what is safe where
+
+| Key | Where it goes | Why |
+|---|---|---|
+| Supabase project URL | `supabase/public-config.json` (committed) | Public by design. |
+| Supabase **publishable** key (`sb_publishable_…`, or the legacy "anon public" key) | `supabase/public-config.json` (committed) | Designed to be visible in the browser. Row level security (`supabase/schema.sql`) only lets it insert form submissions. |
+| Supabase **secret** key (`sb_secret_…`) or legacy **service_role** key | **Never** in the repo or the browser. Phase 2: Supabase Edge Function secrets only. | Bypasses row level security. |
+| Supabase database password | Your password manager only. | Not needed by the site. |
+| Resend API key (Phase 2) | Supabase Edge Function secrets. | Sends email. |
+
+Local development can use a `.env` file for anything private; `.gitignore`
+already excludes it.
