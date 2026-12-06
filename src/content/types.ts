@@ -144,10 +144,13 @@ export interface SiteContent {
   };
   addressForm: {
     pageTitle: string;
-    full: { heading: string; intro: string };
-    email: { heading: string; intro: string; updateToggle: string };
+    forLabel: string;
+    heading: string;
+    intro: string;
+    loading: string;
+    invalidHeading: string;
+    invalidText: string;
     labels: {
-      name: string;
       email: string;
       line1: string;
       line2: string;
@@ -164,7 +167,21 @@ export interface SiteContent {
     successHeading: string;
     successText: string;
     errorText: string;
-    notConnected: string;
+  };
+  emailPrompt: {
+    heading: string;
+    text: string;
+    nameLabel: string;
+    emailLabel: string;
+    submit: string;
+    sending: string;
+    later: string;
+    close: string;
+    privacy: string;
+    successHeading: string;
+    successText: string;
+    errorText: string;
+    remindAfterDays: number;
   };
   rsvp: { title: string; heading: string; message: string };
   notFound: { title: string; heading: string; message: string; linkLabel: string };

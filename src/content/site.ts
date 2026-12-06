@@ -473,26 +473,21 @@ export const site: SiteContent = {
     },
   },
 
-  /* --- Mailing address form --------------------------------------------
-     Two standalone pages, sent only by link (not in the menu, hidden from
-     search engines, no links to the rest of the site):
-       /address/  name, email, and mailing address
-       /email/    name and email only, for guests whose address you have;
-                  they can open an optional "update my address" section.
-     Submissions go to Supabase (see supabase/schema.sql). */
+  /* --- Mailing address form (personal links) ----------------------------
+     A standalone page, /address/?i=CODE, sent to each invitation by its own
+     link (not in the menu, hidden from search engines, no links to the rest
+     of the site). The code shows the envelope name and only works for that
+     invitation. Names and links live in Supabase (Table Editor → invite_links),
+     never in this file. */
   addressForm: {
     pageTitle: "Mailing Address",
-    full: {
-      heading: "Where should we send your invitation?",
-      intro: "We’re gathering mailing addresses and emails for our wedding invitations. It only takes a minute!",
-    },
-    email: {
-      heading: "Can we get your email?",
-      intro: "We already have your mailing address, but we’d love your email too so we can send you wedding updates.",
-      updateToggle: "Moved recently? Update your mailing address",
-    },
+    forLabel: "This invitation is for",
+    heading: "Where should we send your invitation?",
+    intro: "We’re gathering mailing addresses and emails for our wedding invitations. It only takes a minute!",
+    loading: "Finding your invitation…",
+    invalidHeading: "This link isn’t working",
+    invalidText: "Please make sure you used the full link we sent you. If it still doesn’t work, email us at",
     labels: {
-      name: "Your full name",
       email: "Email",
       line1: "Street address",
       line2: "Apartment, suite, etc. (optional)",
@@ -509,7 +504,27 @@ export const site: SiteContent = {
     successHeading: "Thank you!",
     successText: "We’ve got your details. We can’t wait to celebrate with you.",
     errorText: "Something went wrong and your details weren’t sent. Please try again in a moment, or email us at",
-    notConnected: "This form isn’t connected yet, so nothing was sent.",
+  },
+
+  /* --- Home page email pop-up --------------------------------------------
+     Shown once, after the opening animation, to first-time visitors on the
+     home page. The browser remembers it: after someone sends their email it
+     never shows again on that device; "Maybe later" hides it for
+     remindAfterDays. The same email is only stored once. */
+  emailPrompt: {
+    heading: "Can we get your email?",
+    text: "We’d love to send you wedding updates by email. We’ll only send the important stuff!",
+    nameLabel: "Your name",
+    emailLabel: "Email",
+    submit: "Send",
+    sending: "Sending…",
+    later: "Maybe later",
+    close: "Close",
+    privacy: "We’ll only use this for wedding updates, and we won’t share it.",
+    successHeading: "Thank you!",
+    successText: "You’re on the list. We can’t wait to celebrate with you.",
+    errorText: "Something went wrong and your email wasn’t sent. Please try again in a moment.",
+    remindAfterDays: 30,
   },
 
   /* --- RSVP ------------------------------------------------------------ */

@@ -1,0 +1,205 @@
+---
+/* Home page pop-up asking first-time visitors for their email.
+   Shown after the opening animation finishes (or shortly after load if it
+   doesn't play). The browser remembers it in localStorage: after a send it
+   never shows again on that device; "Maybe later" or closing hides it for
+   site.emailPrompt.remindAfterDays. Emails go to Supabase (email_signups),
+   which stores each address once; a repeat counts as success. */
+import { site } from "../content/site";
+import backend from "../../supabase/public-config.json";
+
+const p = site.emailPrompt;
+const endpoint = backend.url ? `${backend.url.replace(/\/$/, "")}/rest/v1/email_signups` : "";
+---
+
+<dialog
+  class="modal email-prompt"
+  aria-labelledby="email-prompt-title"
+  data-email-prompt
+  data-endpoint={endpoint}
+  data-key={backend.publishableKey}
+  data-remind-days={p.remindAfterDays}
+>
+  <div class="modal-inner">
+    <button type="button" class="modal-close" data-prompt-close aria-label={p.close}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"></path>
+      </svg>
+    </button>
+
+    <div data-prompt-form-view>
+      <h2 id="email-prompt-title" class="script">{p.heading}</h2>
+      <p>{p.text}</p>
+      <form data-prompt-form data-sending={p.sending} novalidate>
+        <div class="form-field">
+          <label for="prompt-name">{p.nameLabel}</label>
+          <input id="prompt-name" name="full_name" type="text" autocomplete="name" required maxlength="200" />
+        </div>
+        <div class="form-field">
+          <label for="prompt-email">{p.emailLabel}</label>
+          <input id="prompt-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="320" />
+        </div>
+        <div class="form-trap" aria-hidden="true">
+          <label for="prompt-company">Company</label>
+          <input id="prompt-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <p class="form-error" role="alert" data-prompt-error hidden>{p.errorText}</p>
+        <div class="actions">
+          <button type="submit" class="button" data-prompt-submit>{p.submit}</button>
+          <button type="button" class="later" data-prompt-later>{p.later}</button>
+        </div>
+        <p class="form-privacy">{p.privacy}</p>
+      </form>
+    </div>
+
+    <div data-prompt-success hidden>
+      <h2 class="script" tabindex="-1" data-prompt-success-heading>{p.successHeading}</h2>
+      <p>{p.successText}</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const KEY = "kp-email-prompt";
+  const dialog = document.querySelector<HTMLDialogElement>("[data-email-prompt]");
+
+  type Memory = { state: "sent" } | { state: "later"; at: number };
+  const read = (): Memory | null => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) ?? "null");
+    } catch {
+      return null;
+    }
+  };
+  const remember = (m: Memory) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(m));
+    } catch {
+      /* storage blocked: it may ask again next visit, which is fine */
+    }
+  };
+
+  function shouldShow(): boolean {
+    if (!dialog?.dataset.endpoint) return false;
+    const m = read();
+    if (!m) return true;
+    if (m.state === "sent") return false;
+    const days = Number(dialog.dataset.remindDays) || 30;
+    return Date.now() - m.at > days * 86_400_000;
+  }
+
+  if (dialog && shouldShow()) {
+    const form = dialog.querySelector<HTMLFormElement>("[data-prompt-form]")!;
+    const error = dialog.querySelector<HTMLElement>("[data-prompt-error]")!;
+    const submit = dialog.querySelector<HTMLButtonElement>("[data-prompt-submit]")!;
+    let sent = false;
+
+    const open = () => {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    };
+    const close = () => {
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    };
+
+    // Any way of closing without sending counts as "maybe later".
+    dialog.addEventListener("close", () => {
+      if (!sent) remember({ state: "later", at: Date.now() });
+    });
+    dialog.querySelector("[data-prompt-close]")?.addEventListener("click", close);
+    dialog.querySelector("[data-prompt-later]")?.addEventListener("click", close);
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) close();
+    });
+
+    const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
+    const succeed = () => {
+      sent = true;
+      remember({ state: "sent" });
+      dialog.querySelector<HTMLElement>("[data-prompt-form-view]")!.hidden = true;
+      dialog.querySelector<HTMLElement>("[data-prompt-success]")!.hidden = false;
+      dialog.querySelector<HTMLElement>("[data-prompt-success-heading]")?.focus();
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      if (value("company")) return succeed(); // spam trap: pretend, send nothing
+
+      const label = submit.textContent;
+      submit.disabled = true;
+      submit.textContent = form.dataset.sending ?? label;
+      try {
+        const res = await fetch(dialog.dataset.endpoint!, {
+          method: "POST",
+          headers: {
+            apikey: dialog.dataset.key ?? "",
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({ full_name: value("full_name"), email: value("email") }),
+        });
+        // 409 means this email is already on the list: that's a success too.
+        if (!res.ok && res.status !== 409) throw new Error(String(res.status));
+        succeed();
+      } catch {
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+        submit.textContent = label;
+      }
+    });
+
+    // Wait for the opening animation to finish, then give the page a moment.
+    const DELAY_MS = 1500;
+    const root = document.documentElement;
+    const later = () => window.setTimeout(open, DELAY_MS);
+    if (root.classList.contains("intro-play") && !root.dataset.introDone) {
+      document.addEventListener("kp:intro-done", later, { once: true });
+    } else {
+      later();
+    }
+  }
+</script>
+
+<style>
+  .email-prompt form {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  .actions {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+  }
+
+  .actions .button {
+    min-width: 12rem;
+    cursor: pointer;
+  }
+
+  .actions .button:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .later {
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: var(--text-sm);
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+</style>

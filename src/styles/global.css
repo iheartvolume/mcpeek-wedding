@@ -328,3 +328,136 @@ main {
     scroll-behavior: auto !important;
   }
 }
+
+/* --- Pop-ups (native <dialog>) -----------------------------------------
+   Used by the FAQ attire guide and the home page email prompt. Close with
+   the X, Escape, or a click outside (each page wires that up). */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius);
+  background: var(--surface-card);
+  color: var(--text-on-card);
+  overflow: auto;
+}
+
+/* Older browsers without <dialog> support would otherwise always show it. */
+.modal:not([open]) {
+  display: none;
+}
+
+/* Literal color: ::backdrop can't read the tokens in older browsers. */
+.modal::backdrop {
+  background: rgba(30, 6, 6, 0.72);
+}
+
+.modal[open] {
+  animation: modal-in var(--duration-soft) var(--ease-soft);
+}
+
+.modal-inner {
+  position: relative;
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  text-align: center;
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text-on-card);
+  cursor: pointer;
+}
+
+.modal h2 {
+  padding-inline: 2rem;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (min-width: 40rem) {
+  .modal-inner {
+    padding: var(--space-4);
+  }
+}
+
+/* --- Form fields (address form, email prompt) -------------------------- */
+.form-field {
+  display: grid;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.form-field label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-size: max(1rem, 16px); /* 16px+ stops iPhones zooming in */
+  color: var(--text-on-card);
+  background: var(--surface-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius);
+}
+
+.form-field input:focus-visible,
+.form-field textarea:focus-visible {
+  outline: 2px solid var(--focus-ring-on-card);
+  outline-offset: 1px;
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+/* Spam trap: hidden from people, tempting to bots. */
+.form-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-error {
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--text-on-card);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.form-privacy {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-style: italic;
+  text-align: center;
+}

@@ -6,10 +6,10 @@ emails, invite codes, or secret keys.
 ## Guest data
 
 - Real guest information goes **only into Supabase**, never into a file here.
-- The guest address form (`/address/` and `/email/`) sends submissions straight
-  to the `address_submissions` table. The website can **add** rows but can
-  never **read** them. To see them, log in to Supabase → Table Editor →
-  `address_submissions` (you can export to CSV there).
+  That includes invitation names (`invites`), addresses (`address_submissions`),
+  and emails (`email_signups`).
+- The website can't read any of these tables. The only thing it can look up is
+  the envelope name for one invitation, and only with that invitation's code.
 - Only the fictional seed households (Step 4) may live in this repository.
 
 ## Keys: what is safe where

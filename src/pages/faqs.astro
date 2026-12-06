@@ -58,9 +58,9 @@ const guideImage = Object.entries(images).find(([path]) => path.endsWith(`/${gui
   </div>
 
   <!-- Attire guide pop-up. Closes with the X, Escape, or a click outside it. -->
-  <dialog class="guide" aria-labelledby="guide-title" data-guide>
-    <div class="guide-inner">
-      <button type="button" class="close" data-close-guide aria-label={guide.closeLabel}>
+  <dialog class="modal guide" aria-labelledby="guide-title" data-guide>
+    <div class="modal-inner guide-inner">
+      <button type="button" class="modal-close" data-close-guide aria-label={guide.closeLabel}>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"></path>
         </svg>
@@ -192,63 +192,13 @@ const guideImage = Object.entries(images).find(([path]) => path.endsWith(`/${gui
     text-align: center;
   }
 
-  /* --- Attire guide pop-up --------------------------------------------- */
+  /* --- Attire guide pop-up (base styles: .modal in global.css) --------- */
   .guide {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    z-index: 300;
     width: min(36rem, calc(100vw - 2rem));
-    max-height: calc(100dvh - 2rem);
-    padding: 0;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius);
-    background: var(--surface-card);
-    color: var(--text-on-card);
-    overflow: auto;
-  }
-
-  /* Older browsers without <dialog> support would otherwise always show it. */
-  .guide:not([open]) {
-    display: none;
-  }
-
-  /* Literal color: ::backdrop can't read the tokens in older browsers. */
-  .guide::backdrop {
-    background: rgba(30, 6, 6, 0.72);
-  }
-
-  .guide[open] {
-    animation: guide-in var(--duration-soft) var(--ease-soft);
-  }
-
-  .guide-inner {
-    position: relative;
-    padding: var(--space-4) var(--space-3) var(--space-3);
-    text-align: center;
   }
 
   .guide-inner p {
     text-align: left;
-  }
-
-  .close {
-    position: absolute;
-    top: 0.25rem;
-    right: 0.25rem;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    background: none;
-    border: 0;
-    color: var(--text-on-card);
-    cursor: pointer;
-  }
-
-  .guide h2 {
-    padding-inline: 2rem;
   }
 
   .guide-image {
@@ -265,20 +215,4 @@ const guideImage = Object.entries(images).find(([path]) => path.endsWith(`/${gui
     font-style: italic;
   }
 
-  :global(html:has(dialog[open])) {
-    overflow: hidden;
-  }
-
-  @keyframes guide-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
-
-  @media (min-width: 40rem) {
-    .guide-inner {
-      padding: var(--space-4);
-    }
-  }
 </style>

@@ -45,26 +45,38 @@ src/assets/photos/      Our Story and gallery photos
 public/                 files served as-is (favicon, seal image)
 ```
 
-## Guest address form
+## Guest data (Supabase)
 
-Two standalone pages that you send to guests by link. They're not in the
-menu, have no links to the rest of the site, and are hidden from search engines.
+### Personal address links
 
-- `/address/` asks for name, email, and mailing address.
-- `/email/` asks for name and email only, for guests whose address you already have. It has an optional "Moved recently?" section.
+Each invitation gets its own link, `/address/?i=CODE`. It shows the name exactly
+as you'd write it on the envelope, and only works for that invitation. The page
+isn't in the menu, has no links to the rest of the site, and is hidden from
+search engines.
 
-Submissions are saved to Supabase. To see them: Supabase → **Table Editor** →
-`address_submissions` (**Export → CSV** to download).
+1. **Add invitations:** Supabase → **Table Editor → invites → Insert row**. Fill in only
+   `display_name` (e.g. "Pat & Sam Rivera" or "Jordan Lee & Guest"); the code is
+   created for you. For many at once, use **Import data from CSV** with one column
+   named `display_name`.
+2. **Get the links:** **Table Editor → invite_links** lists every name, its link, and
+   whether they've responded. **Export → CSV** to download it.
+3. **See addresses:** **Table Editor → address_submissions**. If someone sends a
+   correction, the newest row for that invitation is the current one.
+4. **After connecting mcpeek.wedding:** change the `site_url` row in
+   **Table Editor → settings** to `https://mcpeek.wedding` so new links use it.
 
-### One-time setup
+### Home page email pop-up
 
-1. Create a free account at supabase.com and a **New project** (Free plan). Save the database password in your password manager.
-2. In the project, open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and click **Run**.
-3. Open **Project Settings → API Keys** (or **Data API**). Copy the **Project URL** and the **Publishable** key (or the legacy **anon public** key). **Never** use the secret or service_role key.
-4. Put both values in `supabase/public-config.json` and push to `main`.
+First-time visitors to the home page are asked for their name and email after
+the opening animation. Emails land in **Table Editor → email_signups**; each email
+address is stored only once.
 
-The **Keep Supabase awake** workflow pings the database every three days so the
-free project doesn't pause.
+### One-time setup (done)
+
+Run `supabase/schema.sql`, then `supabase/002_invite_links_and_email_signups.sql`,
+in **SQL Editor**. The project URL and publishable key live in
+`supabase/public-config.json`. The **Keep Supabase awake** workflow pings the
+database every three days so the free project doesn't pause.
 
 ## Publishing
 

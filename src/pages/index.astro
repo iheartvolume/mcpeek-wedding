@@ -4,6 +4,7 @@ import Intro from "../components/Intro.astro";
 import Announcement from "../components/Announcement.astro";
 import LeafBed from "../components/LeafBed.astro";
 import LeafCanvas from "../components/LeafCanvas.astro";
+import EmailPrompt from "../components/EmailPrompt.astro";
 import { site } from "../content/site";
 import { daysUntil, formatLongDate, href } from "../lib/helpers";
 
@@ -51,6 +52,7 @@ const buildDays = daysUntil(weddingDate);
     </section>
   </div>
   <LeafBed />
+  <EmailPrompt />
 </BaseLayout>
 
 <script>

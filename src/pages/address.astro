@@ -1,10 +1,11 @@
 ---
-/* Standalone: sent to guests by link only. No navigation to the rest of the site. */
+/* Standalone: each invitation gets its own link, /address/?i=CODE.
+   No navigation to the rest of the site; hidden from search engines. */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AddressForm from "../components/AddressForm.astro";
 import { site } from "../content/site";
 ---
 
 <BaseLayout title={site.addressForm.pageTitle} bare>
-  <AddressForm version="full" />
+  <AddressForm />
 </BaseLayout>

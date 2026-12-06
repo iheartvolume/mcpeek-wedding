@@ -19,10 +19,10 @@ Context for a fresh session. Items marked **⚠ Unsure** are things this project
 src/content/site.ts      ALL copy, dates, events, hotels, FAQs, links, photo lists (edit here)
 src/content/types.ts     TypeScript shape of site.ts
 src/styles/tokens.css    ALL colors and fonts as CSS variables (edit here)
-src/styles/global.css    shared layout, the peach .card, buttons, reduced-motion rules
+src/styles/global.css    shared layout, the peach .card, buttons, .modal pop-ups, .form-field inputs, reduced-motion rules
 src/layouts/BaseLayout.astro   page shell; has a named slot "before" (top of <body>)
 src/pages/*.astro        one file per page: index, our-story, schedule, travel,
-                         registry, faqs, rsvp, 404, plus standalone address and email
+                         registry, faqs, rsvp, 404, plus the standalone address page
 src/components/          Nav, Footer, PageTitle, Announcement, Intro (envelope),
                          LeafCanvas + LeafBed (leaves), CandleGlow, StoryPhoto,
                          Swatches (attire color bar, used on Schedule and FAQs)
@@ -33,8 +33,10 @@ src/lib/dates.ts         dependency-free date helpers, safe to use in browser sc
 src/assets/fonts/        self-hosted WOFF2 fonts (Natique has been subset, see below)
 src/assets/photos/       Our Story photos (optimized at build time)
 src/assets/images/       other optimized images (e.g. the FAQ attire guide sketch)
-src/components/AddressForm.astro  guest mailing address form (used by /address/ and /email/)
-supabase/schema.sql      database setup (run once in the Supabase SQL Editor)
+src/components/AddressForm.astro  personal mailing address form (/address/?i=CODE)
+src/components/EmailPrompt.astro  home page "Can we get your email?" pop-up
+supabase/schema.sql      database setup, part 1 (run once in the Supabase SQL Editor)
+supabase/002_invite_links_and_email_signups.sql  part 2: invites, invite_links, settings, email_signups
 supabase/public-config.json  Supabase project URL + publishable key (public values only)
 public/images/seal.webp  wax seal image used in the intro
 public/favicon.svg
@@ -170,27 +172,29 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
   - The image lives in `src/assets/images/`.
 - **Contact email:** `mcpeekwedding2027@gmail.com`, set in `site.contactEmail`. It is intentionally public, and the footer and FAQs both use it.
 
-**Guest address form (pulled forward from Phase 2 at Katie's request)**
-- **Purpose:** collect names, emails, and mailing addresses before invitations go out. Katie sends the links to invitees herself.
-- **Two standalone pages:** `/address/` (name, email, address) and `/email/` (name and email, plus an optional "Moved recently?" address section).
-  - They use `BaseLayout` with `bare`: no nav, footer, or skip link, no links to other pages, and `noindex, nofollow`. The only link on them is the contact email shown in the error message.
-  - Nothing on the site links to them.
-- **Why two links instead of a name dropdown:** Katie already has many addresses but needs emails, and she didn't want a "pick your name" list before invitations, because someone missing from the list could have their feelings hurt.
-- **Storage:** the `address_submissions` table (see `supabase/schema.sql`).
-  - Row level security plus column grants let the public key **insert only**. It can't read, update, or delete, and it can't set `id` or `created_at`.
-  - Database checks enforce length limits, an email format, and an address on `full` submissions.
-  - The browser POSTs to `/rest/v1/address_submissions` with `Prefer: return=minimal`.
-- **This is a staging table.** Step 4's households and guests tables will be filled from it later, deduplicated by hand. Duplicate submissions are expected.
-- **Spam:** a hidden honeypot field (bots that fill it see success, and nothing is sent). Add Cloudflare Turnstile only if spam actually appears.
-- **Not connected until configured:** while `supabase/public-config.json` is empty, a submit shows "This form isn't connected yet" and sends nothing.
-- **Live project:** `https://tokusxxvcqdcxomybxto.supabase.co` (project ID `tokusxxvcqdcxomybxto`). Katie ran `schema.sql`.
-- **Verified against the real project**, without saving any rows:
-  - `keep_alive` returns 1.
-  - A read of `address_submissions` is refused (permission denied).
-  - An invalid insert reaches the table and is rejected by the email check.
-  - A browser fetch from a web page works, so cross-site requests aren't blocked.
-  - A full real submission hasn't been made; Katie can send one herself and delete it in the Table Editor.
+**Guest data collection (pulled forward from Phase 2 at Katie's request)**
+- **Why:** Katie needs emails from everyone and addresses from some guests before invitations go out. Save-the-date QR codes send guests to the home page.
+- **Ruled out:**
+  - A generic `/address/` form plus an `/email/` page. Guests who get a save the date scan straight to the home page, so a separate email link wouldn't reach them.
+  - A "pick your name" dropdown, because someone missing from the list could have their feelings hurt.
+- **Home page email pop-up (`EmailPrompt.astro`):**
+  - Shown to first-time visitors 1.5 seconds after the envelope intro finishes. `Intro.astro` dispatches `kp:intro-done` and sets `data-intro-done`. If the intro doesn't play, it shows 1.5 seconds after load.
+  - Asks for name and email, and posts to the `email_signups` table.
+  - The table has a unique index on `lower(email)`, so a duplicate returns 409, which the page treats as success.
+  - The browser remembers it in `localStorage` key `kp-email-prompt`: after a send it never shows again; after "Maybe later", the X, Escape, or an outside click, it stays hidden for `remindAfterDays` (30).
+  - It's not a cookie, but has the same effect per device.
+- **Personal address links (`AddressForm.astro`, `/address/?i=CODE`):**
+  - Katie adds rows to `invites` with `display_name` written as on the envelope. The 12-character hex code is generated from `gen_random_uuid()`.
+  - The `invite_links` view builds each link from `settings.site_url` and shows whether that invitation has `responded`. Katie exports it as CSV.
+  - The page calls the `get_invite` RPC (a security-definer function that returns only `display_name` for an exact code) to show "This invitation is for …". With no code or a wrong code, it shows "This link isn't working" and no form.
+  - Submitting calls the `submit_address` RPC, which rejects unknown codes and inserts into `address_submissions` with `invite_id` and the envelope name.
+  - Direct inserts into `address_submissions` from the website were revoked, so the generic form no longer works.
+- **Security:** the publishable key can only (1) insert into `email_signups`, (2) call `get_invite` and `submit_address`, and (3) call `keep_alive`. No table is readable from the website.
+- **Standalone page:** `/address/` uses `BaseLayout` with `bare`: no nav, footer, or skip link, no links to other pages, and `noindex, nofollow`. Nothing on the site links to it.
+- **Spam:** honeypot fields on both forms. Add Cloudflare Turnstile only if spam actually appears.
+- **Live project:** `https://tokusxxvcqdcxomybxto.supabase.co`. Katie ran `schema.sql`. The real-project checks (keep-alive, reads refused, invalid insert rejected, cross-site requests allowed) passed **before** `002` existed. `002` behavior has been tested only against a mocked Supabase so far.
 - **Network:** the default cloud environment blocks `*.supabase.co`. A personal environment named **mcpeek-wedding** allows `tokusxxvcqdcxomybxto.supabase.co`, so start sessions for this repo in that environment to reach the database.
+- **Pop-ups:** shared `.modal` styles live in `global.css` (the FAQ attire guide uses them too).
 
 **General**
 - No analytics or tracking.
@@ -245,7 +249,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 ## 6. Unfinished, open questions, known issues
 
 - **Step 3:** Our Story, Schedule, and FAQs are done, and Travel is mostly done (see below). Still to polish: Registry and the RSVP placeholder. Do one page at a time, as the owner directs.
-- **Guest address form:** built and connected to the live Supabase project.
+- **Guest data collection:** built. **Katie must run `supabase/002_invite_links_and_email_signups.sql`** in the SQL Editor before the address links and email pop-up will work. After that, verify against the real project, then publish.
 - **Step 4 not started:**
   - The data model (households, guests, events, invitations, rsvps) in Supabase.
   - Two fictional seed households: one with a plus-one, one with a child.
@@ -279,4 +283,4 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
   3. Put `mcpeek.wedding` in `domain:` in `src/content/site.ts` and push to `main`. This switches the base path from `/mcpeek-wedding` to `/`.
   - Because the site deploys through Actions, no `CNAME` file is needed in the repo.
 - **Secrets:** see `SECRETS.md`. The Supabase URL and publishable key are public and live in `supabase/public-config.json`. The secret/service_role key and the database password never go in the repo.
-- **Seeing form submissions:** Supabase → Table Editor → `address_submissions`, which can be exported to CSV.
+- **Guest data in Supabase (Table Editor):** `invites` (add invitations), `invite_links` (names and links; export as CSV), `address_submissions`, `email_signups`, and `settings` (`site_url`: change it to `https://mcpeek.wedding` once the domain is connected).

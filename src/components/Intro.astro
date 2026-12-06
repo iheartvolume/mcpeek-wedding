@@ -95,7 +95,11 @@ const seal = href(intro.sealImage);
         markSeen();
         root.classList.remove("intro-play");
         page.forEach((el) => (el.inert = false));
-        window.setTimeout(() => intro!.remove(), fadeMs);
+        window.setTimeout(() => {
+          intro!.remove();
+          root.dataset.introDone = "1";
+          document.dispatchEvent(new CustomEvent("kp:intro-done"));
+        }, fadeMs);
       }
 
       function open() {
