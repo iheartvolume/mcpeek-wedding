@@ -194,7 +194,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 - **Standalone page:** `/address/` uses `BaseLayout` with `bare`: no nav, footer, or skip link, no links to other pages, and `noindex, nofollow`. Nothing on the site links to it.
 - **Spam:** honeypot fields on both forms. Add Cloudflare Turnstile only if spam actually appears.
 - **Second email:** the address form has an optional second email for couples, stored in `address_submissions.email2` via `submit_address(…, p_email2, …)`, added by `003`.
-- **Live project:** `https://tokusxxvcqdcxomybxto.supabase.co`. Katie ran `schema.sql` and `002`.
+- **Live project:** `https://tokusxxvcqdcxomybxto.supabase.co`. Katie ran `schema.sql`, `002`, and `003`. Checked: `submit_address` accepts `p_email2` (an unknown code is rejected with "not valid"), and the old 9-argument version is gone.
 - **Real-project checks after `002`** (nothing saved), all as intended:
   - The keep-alive returns 1.
   - `get_invite` with an unknown code returns `[]`.
@@ -202,7 +202,6 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
   - Direct inserts into `address_submissions` are denied.
   - An `email_signups` insert reaches the email check.
   - Reads of `invites`, `invite_links`, `settings`, `email_signups`, and `address_submissions` are all denied.
-- **`003` must be run** before publishing, because the page now sends `p_email2`, and without `003` the address form fails.
 - **Network:** the default cloud environment blocks `*.supabase.co`. A personal environment named **mcpeek-wedding** allows `tokusxxvcqdcxomybxto.supabase.co`, so start sessions for this repo in that environment to reach the database.
 - **Pop-ups:** shared `.modal` styles live in `global.css` (the FAQ attire guide uses them too).
 
@@ -259,7 +258,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 ## 6. Unfinished, open questions, known issues
 
 - **Step 3:** Our Story, Schedule, and FAQs are done, and Travel is mostly done (see below). Still to polish: Registry and the RSVP placeholder. Do one page at a time, as the owner directs.
-- **Guest data collection:** built. `schema.sql` and `002` are run and verified. **Katie must run `supabase/003_second_email.sql`** before publishing; then verify `submit_address` accepts `p_email2`.
+- **Guest data collection:** built; all three SQL files are run and verified on the live project. A full real submission hasn't been made yet; Katie can test with one invite row and delete it.
 - **Step 4 not started:**
   - The data model (households, guests, events, invitations, rsvps) in Supabase.
   - Two fictional seed households: one with a plus-one, one with a child.
