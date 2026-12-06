@@ -3,7 +3,7 @@
    The code is looked up in Supabase (get_invite) to show the envelope name;
    the form only submits with a valid code (submit_address). Without a valid
    code, guests see a "this link isn't working" message instead of a form.
-   Setup: supabase/schema.sql, then 002_invite_links_and_email_signups.sql, then 003_second_email.sql. */
+   Setup: supabase/schema.sql, then 002_invite_links_and_email_signups.sql, then 003_second_email.sql, then 004_flexible_codes.sql. */
 import { site } from "../content/site";
 import { coupleNames, formatLongDate } from "../lib/helpers";
 import backend from "../../supabase/public-config.json";
@@ -133,7 +133,7 @@ const addressFields = [
     const code = (new URLSearchParams(location.search).get("i") ?? "").trim().toLowerCase();
 
     async function load() {
-      if (!api || !key || !/^[a-z0-9]{6,40}$/.test(code)) return show("invalid");
+      if (!api || !key || !/^[a-z0-9-]{3,40}$/.test(code)) return show("invalid");
       try {
         const res = await rpc("get_invite", { invite_code: code });
         const rows: { display_name: string }[] = res.ok ? await res.json() : [];

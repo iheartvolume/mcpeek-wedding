@@ -55,8 +55,10 @@ isn't in the menu, has no links to the rest of the site, and is hidden from
 search engines.
 
 1. **Add invitations:** Supabase → **Table Editor → invites → Insert row**. Fill in only
-   `display_name` (e.g. "Pat & Sam Rivera" or "Jordan Lee & Guest"); the code is
-   created for you. For many at once, use **Import data from CSV** with one column
+   `display_name` (e.g. "Pat & Sam Rivera" or "Jordan Lee & Guest"); an 8-character
+   code is created for you. You can type your own code instead (letters, numbers,
+   and hyphens, 3–40 characters, e.g. `rivera417`). Adding a few numbers makes it
+   hard to guess. For many at once, use **Import data from CSV** with one column
    named `display_name`.
 2. **Get the links:** **Table Editor → invite_links** lists every name, its link, and
    whether they've responded. **Export → CSV** to download it.
@@ -74,7 +76,7 @@ address is stored only once.
 ### One-time setup (done)
 
 Run `supabase/schema.sql`, then `supabase/002_invite_links_and_email_signups.sql`,
-then `supabase/003_second_email.sql`, in **SQL Editor**. The project URL and publishable key live in
+then `supabase/003_second_email.sql`, then `supabase/004_flexible_codes.sql`, in **SQL Editor**. The project URL and publishable key live in
 `supabase/public-config.json`. The **Keep Supabase awake** workflow pings the
 database every three days so the free project doesn't pause.
 
