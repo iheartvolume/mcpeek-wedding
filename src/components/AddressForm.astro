@@ -3,7 +3,7 @@
    The code is looked up in Supabase (get_invite) to show the envelope name;
    the form only submits with a valid code (submit_address). Without a valid
    code, guests see a "this link isn't working" message instead of a form.
-   Setup: supabase/schema.sql, then supabase/002_invite_links_and_email_signups.sql. */
+   Setup: supabase/schema.sql, then 002_invite_links_and_email_signups.sql, then 003_second_email.sql. */
 import { site } from "../content/site";
 import { coupleNames, formatLongDate } from "../lib/helpers";
 import backend from "../../supabase/public-config.json";
@@ -49,6 +49,20 @@ const addressFields = [
         <div class="form-field">
           <label for="p_email">{L.email}</label>
           <input id="p_email" name="p_email" type="email" autocomplete="email" inputmode="email" required maxlength="320" />
+        </div>
+
+        <div class="form-field">
+          <label for="p_email2">{L.email2}</label>
+          <input
+            id="p_email2"
+            name="p_email2"
+            type="email"
+            autocomplete="off"
+            inputmode="email"
+            maxlength="320"
+            aria-describedby="p_email2-hint"
+          />
+          <p class="hint" id="p_email2-hint">{L.email2Hint}</p>
         </div>
 
         <fieldset class="address">
@@ -159,6 +173,7 @@ const addressFields = [
         const res = await rpc("submit_address", {
           invite_code: code,
           p_email: value("p_email"),
+          p_email2: value("p_email2"),
           p_line1: value("p_line1"),
           p_line2: value("p_line2"),
           p_city: value("p_city"),
@@ -219,6 +234,12 @@ const addressFields = [
     padding: 0;
     border: 0;
     min-width: 0;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-style: italic;
   }
 
   .submit {

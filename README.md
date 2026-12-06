@@ -74,7 +74,7 @@ address is stored only once.
 ### One-time setup (done)
 
 Run `supabase/schema.sql`, then `supabase/002_invite_links_and_email_signups.sql`,
-in **SQL Editor**. The project URL and publishable key live in
+then `supabase/003_second_email.sql`, in **SQL Editor**. The project URL and publishable key live in
 `supabase/public-config.json`. The **Keep Supabase awake** workflow pings the
 database every three days so the free project doesn't pause.
 

@@ -37,6 +37,7 @@ src/components/AddressForm.astro  personal mailing address form (/address/?i=COD
 src/components/EmailPrompt.astro  home page "Can we get your email?" pop-up
 supabase/schema.sql      database setup, part 1 (run once in the Supabase SQL Editor)
 supabase/002_invite_links_and_email_signups.sql  part 2: invites, invite_links, settings, email_signups
+supabase/003_second_email.sql  part 3: optional second email (address_submissions.email2)
 supabase/public-config.json  Supabase project URL + publishable key (public values only)
 public/images/seal.webp  wax seal image used in the intro
 public/favicon.svg
@@ -192,7 +193,16 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 - **Security:** the publishable key can only (1) insert into `email_signups`, (2) call `get_invite` and `submit_address`, and (3) call `keep_alive`. No table is readable from the website.
 - **Standalone page:** `/address/` uses `BaseLayout` with `bare`: no nav, footer, or skip link, no links to other pages, and `noindex, nofollow`. Nothing on the site links to it.
 - **Spam:** honeypot fields on both forms. Add Cloudflare Turnstile only if spam actually appears.
-- **Live project:** `https://tokusxxvcqdcxomybxto.supabase.co`. Katie ran `schema.sql`. The real-project checks (keep-alive, reads refused, invalid insert rejected, cross-site requests allowed) passed **before** `002` existed. `002` behavior has been tested only against a mocked Supabase so far.
+- **Second email:** the address form has an optional second email for couples, stored in `address_submissions.email2` via `submit_address(…, p_email2, …)`, added by `003`.
+- **Live project:** `https://tokusxxvcqdcxomybxto.supabase.co`. Katie ran `schema.sql` and `002`.
+- **Real-project checks after `002`** (nothing saved), all as intended:
+  - The keep-alive returns 1.
+  - `get_invite` with an unknown code returns `[]`.
+  - `submit_address` with an unknown code is rejected.
+  - Direct inserts into `address_submissions` are denied.
+  - An `email_signups` insert reaches the email check.
+  - Reads of `invites`, `invite_links`, `settings`, `email_signups`, and `address_submissions` are all denied.
+- **`003` must be run** before publishing, because the page now sends `p_email2`, and without `003` the address form fails.
 - **Network:** the default cloud environment blocks `*.supabase.co`. A personal environment named **mcpeek-wedding** allows `tokusxxvcqdcxomybxto.supabase.co`, so start sessions for this repo in that environment to reach the database.
 - **Pop-ups:** shared `.modal` styles live in `global.css` (the FAQ attire guide uses them too).
 
@@ -249,7 +259,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 ## 6. Unfinished, open questions, known issues
 
 - **Step 3:** Our Story, Schedule, and FAQs are done, and Travel is mostly done (see below). Still to polish: Registry and the RSVP placeholder. Do one page at a time, as the owner directs.
-- **Guest data collection:** built. **Katie must run `supabase/002_invite_links_and_email_signups.sql`** in the SQL Editor before the address links and email pop-up will work. After that, verify against the real project, then publish.
+- **Guest data collection:** built. `schema.sql` and `002` are run and verified. **Katie must run `supabase/003_second_email.sql`** before publishing; then verify `submit_address` accepts `p_email2`.
 - **Step 4 not started:**
   - The data model (households, guests, events, invitations, rsvps) in Supabase.
   - Two fictional seed households: one with a plus-one, one with a child.

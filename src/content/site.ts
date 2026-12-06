@@ -489,6 +489,8 @@ export const site: SiteContent = {
     invalidText: "Please make sure you used the full link we sent you. If it still doesn’t work, email us at",
     labels: {
       email: "Email",
+      email2: "Second email (optional)",
+      email2Hint: "For a partner or anyone else on this invitation.",
       line1: "Street address",
       line2: "Apartment, suite, etc. (optional)",
       city: "City",

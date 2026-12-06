@@ -152,6 +152,8 @@ export interface SiteContent {
     invalidText: string;
     labels: {
       email: string;
+      email2: string;
+      email2Hint: string;
       line1: string;
       line2: string;
       city: string;
