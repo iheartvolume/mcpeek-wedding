@@ -23,7 +23,7 @@ create table if not exists public.settings (
   value text not null
 );
 insert into public.settings (key, value)
-values ('site_url', 'https://iheartvolume.github.io/mcpeek-wedding')
+values ('site_url', 'https://mcpeek.wedding')
 on conflict (key) do nothing;
 alter table public.settings enable row level security;
 revoke all on public.settings from anon, authenticated;

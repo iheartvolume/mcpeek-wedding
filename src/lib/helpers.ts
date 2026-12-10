@@ -4,7 +4,8 @@ import { dateFromYMD } from "./dates";
 
 export { daysUntil } from "./dates";
 
-/** Prefix an internal path with the site's base path (needed before the custom domain is live). */
+/** Build an internal link. The site is served from the domain root, so this adds no prefix
+    (it still respects Astro's base setting if that ever changes). */
 export function href(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   return `${base}${path}`;

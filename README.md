@@ -16,7 +16,7 @@ Then, every time:
 npm run dev
 ```
 
-Open the address it prints (http://localhost:4321/mcpeek-wedding/ until the custom domain is set).
+Open the address it prints (http://localhost:4321/).
 
 ## Where to edit things
 
@@ -64,8 +64,8 @@ search engines.
    whether they've responded. **Export → CSV** to download it.
 3. **See addresses:** **Table Editor → address_submissions**. If someone sends a
    correction, the newest row for that invitation is the current one.
-4. **After connecting mcpeek.wedding:** change the `site_url` row in
-   **Table Editor → settings** to `https://mcpeek.wedding` so new links use it.
+4. **Link address:** links are built from the `site_url` row in **Table Editor → settings**,
+   which should be `https://mcpeek.wedding` (`supabase/005_custom_domain.sql` sets it).
 
 ### Home page email pop-up
 
@@ -76,7 +76,8 @@ address is stored only once.
 ### One-time setup (done)
 
 Run `supabase/schema.sql`, then `supabase/002_invite_links_and_email_signups.sql`,
-then `supabase/003_second_email.sql`, then `supabase/004_flexible_codes.sql`, in **SQL Editor**. The project URL and publishable key live in
+then `supabase/003_second_email.sql`, `004_flexible_codes.sql`, and `005_custom_domain.sql`,
+in **SQL Editor**. The project URL and publishable key live in
 `supabase/public-config.json`. The **Keep Supabase awake** workflow pings the
 database every three days so the free project doesn't pause.
 
@@ -85,12 +86,12 @@ database every three days so the free project doesn't pause.
 Every push to `main` builds and deploys automatically (`.github/workflows/deploy.yml`).
 One-time setup in GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-### Custom domain (once you're ready)
+### Custom domain
 
-1. Put the domain in `domain:` in `src/content/site.ts`, e.g. `"katieandphilip.com"`.
-2. In GitHub: **Settings → Pages → Custom domain**, enter the domain, then tick **Enforce HTTPS** once it's available.
-3. At your domain registrar, add DNS records:
-   - Apex (`katieandphilip.com`): four `A` records to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - `www`: a `CNAME` record to `iheartvolume.github.io`
+The site is served from **https://mcpeek.wedding** at the root. The domain is set in
+`domain:` in `src/content/site.ts` and in `public/CNAME` (which is copied into the
+published site); keep the two matching. DNS: four `A` records on `mcpeek.wedding`
+to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, and a
+`www` `CNAME` to `iheartvolume.github.io`.
 
 See [SECRETS.md](SECRETS.md) for how private data and keys are handled.

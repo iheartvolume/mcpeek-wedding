@@ -1,13 +1,11 @@
 import { defineConfig } from "astro/config";
 import { site as content } from "./src/content/site";
 
-// Until a custom domain is set in src/content/site.ts, the site lives at
-// https://iheartvolume.github.io/mcpeek-wedding/ and needs a base path.
-const hasDomain = content.domain.trim() !== "";
-
+// The site is served from the custom domain at the root (no base path).
+// public/CNAME holds the same domain so it stays in the published output.
 export default defineConfig({
-  site: hasDomain ? `https://${content.domain}` : "https://iheartvolume.github.io",
-  base: hasDomain ? "/" : "/mcpeek-wedding",
+  site: `https://${content.domain}`,
+  base: "/",
   trailingSlash: "ignore",
   build: { format: "directory" },
   devToolbar: { enabled: false },

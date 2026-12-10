@@ -11,7 +11,7 @@ Context for a fresh session. Items marked **⚠ Unsure** are things this project
   - Katie, the owner, is technical enough to edit the content file and the stylesheet. She is not a developer.
   - Philip ("Phil") is taking over, so see section 7.
 - **Goals:** warm, cozy, and upscale ("candlelit dinner party, not craft fair"). It should match the save the dates, with a few memorable interactive touches.
-- **Live site:** https://iheartvolume.github.io/mcpeek-wedding/. The custom domain, **mcpeek.wedding**, is not connected yet; see section 7.
+- **Live site:** https://mcpeek.wedding/, served from the domain root. The old `iheartvolume.github.io/mcpeek-wedding/` address is GitHub's default and redirects to the domain.
 
 ## 2. Project structure
 
@@ -39,9 +39,11 @@ supabase/schema.sql      database setup, part 1 (run once in the Supabase SQL Ed
 supabase/002_invite_links_and_email_signups.sql  part 2: invites, invite_links, settings, email_signups
 supabase/003_second_email.sql  part 3: optional second email (address_submissions.email2)
 supabase/004_flexible_codes.sql  part 4: case-insensitive codes, custom codes, 8-char default
+supabase/005_custom_domain.sql  part 5: settings.site_url = https://mcpeek.wedding
 supabase/public-config.json  Supabase project URL + publishable key (public values only)
 public/images/seal.webp  wax seal image used in the intro
 public/favicon.svg
+public/CNAME             the custom domain (mcpeek.wedding); copied into the published site
 scripts/convert-natique.py   rebuilds the Natique WOFF2 from the original TTF
 .github/workflows/deploy.yml build and deploy to GitHub Pages on push to main
 .github/workflows/keep-supabase-awake.yml  pings Supabase every 3 days
@@ -49,7 +51,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 ```
 
 - **Pages and content:** each page imports `site` from `src/content/site.ts` and renders it. Components never hold their own copy, colors, or fonts.
-- **Internal links:** always build them with `href("/path/")` from `src/lib/helpers.ts`, because the site is served under `/mcpeek-wedding/` until the domain is set.
+- **Internal links:** build them with `href("/path/")` from `src/lib/helpers.ts`. The base is `/`, so it adds no prefix, but it keeps links correct if the base ever changes.
 - **The home page (`index.astro`)** puts these into the `before` slot of BaseLayout: `Intro`, then `LeafCanvas`. In the page body it has the `Announcement`, the hero card, and `LeafBed`.
 - **Our Story photos:** set by file name in `site.ts`. `StoryPhoto` finds the file anywhere under `src/assets/photos/` by matching only the file name, so subfolders are fine. Astro generates resized WebP versions with srcset. A missing file shows a placeholder labeled `[Photo: name]` and prints a build warning.
 
@@ -60,11 +62,14 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 - **Image optimization:** `sharp` handles it and comes in as a dependency of Astro.
 - **Run locally:**
   - `npm install` once, then `npm run dev`.
-  - Open `http://localhost:4321/mcpeek-wedding/`. Note the base path.
+  - Open `http://localhost:4321/`.
 - **Build:** `npm run build`, which runs `astro check` and then `astro build` into `dist/`. It should report 0 errors and 0 warnings.
 - **Preview the build:** `npx astro preview`.
 - **Deploy:** every push to `main` runs `.github/workflows/deploy.yml`, which builds and publishes to GitHub Pages. Nothing else is needed.
-- **Base path:** `astro.config.ts` reads `domain` from `site.ts`. When it is empty, the base is `/mcpeek-wedding` on `iheartvolume.github.io`. When it is set, the base becomes `/` on that domain.
+- **Domain and base path:**
+  - `astro.config.ts` sets `site` to `https://` plus `domain` from `site.ts` (`mcpeek.wedding`), and `base: "/"`. There is no `/mcpeek-wedding` prefix anywhere.
+  - `public/CNAME` contains `mcpeek.wedding` and is copied into `dist/`, so it stays in the published output.
+  - Keep `site.ts` `domain` and `public/CNAME` matching.
 - **Backend (Supabase): started early for the guest address form.** The rest of Phase 2 is not built yet. The approved plan:
   - **Supabase:** Postgres with row level security plus Edge Functions. Guest data must never be readable without a valid invite code.
   - **Resend** for emails.
@@ -273,7 +278,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
   - `registry.url`
   - The RSVP message
 - **Waiting on the owner:** optional watercolor leaf sprite PNGs. The owner said they will come back to these; they would go in `leaves.spriteImages`.
-- **Domain:** not connected yet; see section 7.
+- **Domain:** connected; the site is served from https://mcpeek.wedding/ at the root. Supabase `settings.site_url` must also be `https://mcpeek.wedding` (`005_custom_domain.sql`), or new personal links will use the old address.
 - **Testing gap:** everything was checked only in headless Chromium at 390px and 1280px wide. **It has not been verified on real iOS or Android devices or in Safari.** The 3D envelope fold is the riskiest part.
 - **CI notices (harmless for now):** `actions/deploy-pages@v4` targets the deprecated Node 20, and `ubuntu-latest` is migrating to Ubuntu 26.
 - **Photos from chat:** photos sent in chat arrive renamed (for example `3.jpg`), so match them by content. Images attached in a message sent **while a turn is running** were not saved to disk, so ask for them to be resent.
@@ -284,15 +289,10 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
   - For Phil to push or change settings, Katie adds his GitHub account under **Settings → Collaborators**.
 - **Making changes:** edit `src/content/site.ts` for words and `src/styles/tokens.css` for colors and fonts. Push or merge to `main` and the site rebuilds in about a minute; check the **Actions** tab.
 - **Replacing Our Story photos:** upload a file with the **same name** into `src/assets/photos/` (on GitHub: **Add file → Upload files**). That keeps the exact file name and full quality.
-- **Domain status:**
-  - The domain is **mcpeek.wedding**. Katie owns it, but it is **not set up yet**: no DNS records, nothing under Settings → Pages, and `domain` in `site.ts` is still `""`.
-  - Early on, Katie mentioned verifying a domain in GitHub. Verifying alone doesn't connect it.
-  - **Don't fill in `domain` until DNS is pointed at GitHub.** Setting it switches every link to the bare domain, which would break the github.io address in the meantime.
-  - **Registrar:** Katie believes it's **Cloudflare**. Confirm when logging in.
-- **To connect the domain (in this order):**
-  1. In Cloudflare (**DNS → Records**), add four `A` records on `mcpeek.wedding`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`. Add a `CNAME` for `www.mcpeek.wedding` pointing to `iheartvolume.github.io`. Set every record's proxy status to **DNS only** (grey cloud). Cloudflare's proxy (orange cloud) can stop GitHub from issuing the HTTPS certificate.
-  2. In GitHub, enter `mcpeek.wedding` under **Settings → Pages → Custom domain**. Tick **Enforce HTTPS** once it's offered, which can take up to a day.
-  3. Put `mcpeek.wedding` in `domain:` in `src/content/site.ts` and push to `main`. This switches the base path from `/mcpeek-wedding` to `/`.
-  - Because the site deploys through Actions, no `CNAME` file is needed in the repo.
+- **Domain:** **mcpeek.wedding** is connected, and the site is served from its root.
+  - **Registrar:** Katie believes it's **Cloudflare**.
+  - **DNS:** four `A` records on `mcpeek.wedding` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and a `www` `CNAME` to `iheartvolume.github.io`, all **DNS only** (grey cloud), because Cloudflare's proxy can block GitHub's HTTPS certificate.
+  - **GitHub:** **Settings → Pages → Custom domain** is `mcpeek.wedding`, with **Enforce HTTPS** on once offered.
+  - **In the repo:** `domain` in `src/content/site.ts` and `public/CNAME` both say `mcpeek.wedding`.
 - **Secrets:** see `SECRETS.md`. The Supabase URL and publishable key are public and live in `supabase/public-config.json`. The secret/service_role key and the database password never go in the repo.
-- **Guest data in Supabase (Table Editor):** `invites` (add invitations), `invite_links` (names and links; export as CSV), `address_submissions`, `email_signups`, and `settings` (`site_url`: change it to `https://mcpeek.wedding` once the domain is connected).
+- **Guest data in Supabase (Table Editor):** `invites` (add invitations), `invite_links` (names and links; export as CSV), `address_submissions`, `email_signups`, and `settings` (`site_url` should be `https://mcpeek.wedding`).

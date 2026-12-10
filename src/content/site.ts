@@ -16,9 +16,8 @@ export const site: SiteContent = {
   // "pre-wedding" now. "post-wedding" is reserved for a future thank-you page.
   mode: "pre-wedding",
 
-  // Your domain, without https:// (e.g. "katieandphilip.com").
-  // Leave "" until the domain is pointed at GitHub Pages.
-  domain: "",
+  // The site's domain, without https://. Keep it matching public/CNAME.
+  domain: "mcpeek.wedding",
 
   /* --- The couple and the day ------------------------------------------- */
   couple: {
