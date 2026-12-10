@@ -1,8 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { site } from "../content/site";
+import { href, isHidden } from "../lib/helpers";
 
 const { registry } = site;
+
+// Switched off in site.hiddenPages: send visitors to the home page instead.
+if (isHidden("/registry/")) return Astro.redirect(href("/"), 301); // 301 = redirect right away
 ---
 
 <BaseLayout title={registry.title}>

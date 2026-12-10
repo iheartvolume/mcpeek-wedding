@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../content/site";
+import { href, isHidden } from "../lib/helpers";
+
+const { contact, contactEmail } = site;
+
+// Switched off in site.hiddenPages: send visitors to the home page instead.
+if (isHidden("/contact/")) return Astro.redirect(href("/"), 301); // 301 = redirect right away
+---
+
+<BaseLayout title={contact.title}>
+  <div class="container">
+    <section class="card card-center" aria-labelledby="contact-title">
+      <h1 id="contact-title" class="script">{contact.title}</h1>
+      <div class="divider" aria-hidden="true"><span></span></div>
+      <p>
+        {contact.textBefore}{" "}<a href={`mailto:${contactEmail}`}>{contactEmail}</a>{" "}{contact.textAfter}
+      </p>
+    </section>
+  </div>
+</BaseLayout>

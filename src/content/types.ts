@@ -187,6 +187,7 @@ export interface SiteContent {
     errorText: string;
     remindAfterDays: number;
   };
+  contact: { title: string; textBefore: string; textAfter: string };
   rsvp: { title: string; heading: string; message: string };
   notFound: { title: string; heading: string; message: string; linkLabel: string };
   footer: { contactLabel: string };

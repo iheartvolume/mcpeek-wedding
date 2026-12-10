@@ -22,7 +22,7 @@ src/styles/tokens.css    ALL colors and fonts as CSS variables (edit here)
 src/styles/global.css    shared layout, the peach .card, buttons, .modal pop-ups, .form-field inputs, reduced-motion rules
 src/layouts/BaseLayout.astro   page shell; has a named slot "before" (top of <body>)
 src/pages/*.astro        one file per page: index, our-story, schedule, travel,
-                         registry, faqs, rsvp, 404, plus the standalone address page
+                         registry, faqs, rsvp, contact, 404, plus the standalone address page
 src/components/          Nav, Footer, PageTitle, Announcement, Intro (envelope),
                          LeafCanvas + LeafBed (leaves), CandleGlow, StoryPhoto,
                          Swatches (attire color bar, used on Schedule and FAQs)
@@ -214,7 +214,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 - **Pop-ups:** shared `.modal` styles live in `global.css` (the FAQ attire guide uses them too).
 
 **Hidden pages (until invitations go out in 2027)**
-- **Hidden:** Schedule, FAQs, and RSVP are listed in `site.hiddenPages`, at Katie's request. The page files and their content in `site.ts` are kept, not deleted.
+- **Hidden:** Schedule, FAQs, RSVP, and Registry are listed in `site.hiddenPages`, at Katie's request. The page files and their content in `site.ts` are kept, not deleted.
 - **Effect:** `visibleLinks()` in `helpers.ts` drops hidden paths from the nav (`Nav.astro`) and the home page buttons (`home.links`). Each hidden page's frontmatter checks `isHidden(path)` and returns `Astro.redirect(href("/"), 301)`.
   - In the static build, that redirect becomes a tiny instant meta-refresh page with `noindex` and none of the page's content.
 - **To bring a page back,** delete its line from `hiddenPages`. The menu, buttons, and page return automatically.
@@ -222,6 +222,10 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
   - The home page shows only the "Travel & Stay" button.
   - The FAQ attire pop-up and the Schedule "Happening now" logic are unreachable but unchanged.
 - **When hiding another page,** add the same `isHidden` guard to its frontmatter.
+
+**Contact page**
+- **What:** `/contact/` ("Contact" in the nav, titled "Contact Us"). One sentence from `site.contact`, with `site.contactEmail` as a `mailto:` link. Added when Registry was hidden.
+- **Whitespace:** Astro drops whitespace around a line break between an element and an expression, so the page uses explicit `{" "}` around the link.
 
 **General**
 - No analytics or tracking.
@@ -276,7 +280,7 @@ README.md, SECRETS.md    owner-facing instructions; where secrets will live
 ## 6. Unfinished, open questions, known issues
 
 - **Step 3:** Our Story, Schedule, and FAQs are done, and Travel is mostly done (see below). Still to polish: Registry and the RSVP placeholder. Do one page at a time, as the owner directs.
-- **Hidden until invitations go out (2027):** Schedule, FAQs, and RSVP (`site.hiddenPages`). Remove them from that list to publish them again.
+- **Hidden until invitations go out (2027):** Schedule, FAQs, RSVP, and Registry (`site.hiddenPages`). Remove them from that list to publish them again.
 - **Guest data collection:** built; all three SQL files are run and verified on the live project. A full real submission hasn't been made yet; Katie can test with one invite row and delete it.
 - **Step 4 not started:**
   - The data model (households, guests, events, invitations, rsvps) in Supabase.

@@ -69,7 +69,7 @@ export const site: SiteContent = {
      out of the menu and the home page buttons, and anyone visiting the
      address directly is sent to the home page. To bring a page back,
      delete its line here. */
-  hiddenPages: ["/schedule/", "/faqs/", "/rsvp/"],
+  hiddenPages: ["/schedule/", "/faqs/", "/rsvp/", "/registry/"],
 
   /* --- Navigation -------------------------------------------------------- */
   nav: [
@@ -80,6 +80,7 @@ export const site: SiteContent = {
     { label: "Registry", path: "/registry/" },
     { label: "FAQs", path: "/faqs/" },
     { label: "RSVP", path: "/rsvp/" },
+    { label: "Contact", path: "/contact/" },
   ],
 
   /* --- Home page ------------------------------------------------------- */
@@ -533,6 +534,14 @@ export const site: SiteContent = {
     successText: "You’re on the list. We can’t wait to celebrate with you.",
     errorText: "Something went wrong and your email wasn’t sent. Please try again in a moment.",
     remindAfterDays: 30,
+  },
+
+  /* --- Contact ---------------------------------------------------------
+     The email address comes from contactEmail above and is a mailto link. */
+  contact: {
+    title: "Contact Us",
+    textBefore: "If you have any questions or need clarification, please reach out to us at",
+    textAfter: "and we’ll get back to you soon.",
   },
 
   /* --- RSVP ------------------------------------------------------------ */
