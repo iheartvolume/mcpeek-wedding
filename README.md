@@ -23,6 +23,7 @@ Open the address it prints (http://localhost:4321/).
 | To change… | Edit this file |
 |---|---|
 | Any words, dates, events, hotels, FAQs, links, email | `src/content/site.ts` |
+| Hide or show a whole page (menu, buttons, and the page itself) | `hiddenPages` in `src/content/site.ts` |
 | Colors and fonts | `src/styles/tokens.css` |
 | Our Story photos | put files in `src/assets/photos/` and type the file name in `site.ts`, e.g. `photo: "how-we-met.jpg"` (resized automatically) |
 

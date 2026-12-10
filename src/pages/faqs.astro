@@ -5,7 +5,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageTitle from "../components/PageTitle.astro";
 import Swatches from "../components/Swatches.astro";
 import { site } from "../content/site";
-import { isPlaceholder } from "../lib/helpers";
+import { isPlaceholder, href, isHidden } from "../lib/helpers";
 
 const { faqs, contactEmail, schedule } = site;
 const guide = faqs.attireGuide;
@@ -14,6 +14,9 @@ const attireEvents = schedule.events.filter((e) => e.dressCode && !isPlaceholder
 
 const images = import.meta.glob<{ default: ImageMetadata }>("../assets/images/*.{jpg,jpeg,png,webp,avif}", { eager: true });
 const guideImage = Object.entries(images).find(([path]) => path.endsWith(`/${guide.image}`))?.[1].default;
+
+// Switched off in site.hiddenPages: send visitors to the home page instead.
+if (isHidden("/faqs/")) return Astro.redirect(href("/"), 301); // 301 = redirect right away
 ---
 
 <BaseLayout title={faqs.title}>

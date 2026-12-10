@@ -3,9 +3,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageTitle from "../components/PageTitle.astro";
 import Swatches from "../components/Swatches.astro";
 import { site } from "../content/site";
-import { formatLongDate, formatTimeRange, isPlaceholder, mapsLink } from "../lib/helpers";
+import { formatLongDate, formatTimeRange, isPlaceholder, mapsLink, href, isHidden } from "../lib/helpers";
 
 const { schedule } = site;
+
+// Switched off in site.hiddenPages: send visitors to the home page instead.
+if (isHidden("/schedule/")) return Astro.redirect(href("/"), 301); // 301 = redirect right away
 ---
 
 <BaseLayout title={schedule.title}>

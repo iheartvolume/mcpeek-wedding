@@ -6,7 +6,7 @@ import LeafBed from "../components/LeafBed.astro";
 import LeafCanvas from "../components/LeafCanvas.astro";
 import EmailPrompt from "../components/EmailPrompt.astro";
 import { site } from "../content/site";
-import { daysUntil, formatLongDate, href } from "../lib/helpers";
+import { daysUntil, formatLongDate, href, visibleLinks } from "../lib/helpers";
 
 const { couple, home, ceremony, weddingDate } = site;
 const buildDays = daysUntil(weddingDate);
@@ -47,7 +47,7 @@ const buildDays = daysUntil(weddingDate);
       </p>
 
       <div class="button-row links">
-        {home.links.map((link) => <a class="button" href={href(link.path)}>{link.label}</a>)}
+        {visibleLinks(home.links).map((link) => <a class="button" href={href(link.path)}>{link.label}</a>)}
       </div>
     </section>
   </div>

@@ -64,6 +64,13 @@ export const site: SiteContent = {
     spriteImages: [],
   },
 
+  /* --- Hidden pages ------------------------------------------------------
+     Pages listed here are kept in the code but not published: they're left
+     out of the menu and the home page buttons, and anyone visiting the
+     address directly is sent to the home page. To bring a page back,
+     delete its line here. */
+  hiddenPages: ["/schedule/", "/faqs/", "/rsvp/"],
+
   /* --- Navigation -------------------------------------------------------- */
   nav: [
     { label: "Home", path: "/" },

@@ -77,6 +77,8 @@ export interface SiteContent {
   announcement: string;
   intro: { sealImage: string; openLabel: string; openHint: string; skipLabel: string };
   leaves: { pileLabel: string; spriteImages: string[] };
+  /** Paths of pages kept in the code but not published (e.g. "/rsvp/"). */
+  hiddenPages: string[];
   nav: Link[];
   home: {
     eyebrow: string;

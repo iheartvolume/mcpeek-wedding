@@ -11,6 +11,17 @@ export function href(path: string): string {
   return `${base}${path}`;
 }
 
+/** True if a page is switched off in site.hiddenPages. */
+export function isHidden(path: string): boolean {
+  const norm = (p: string) => `/${p.replace(/^\/+|\/+$/g, "")}/`.replace("//", "/");
+  return site.hiddenPages.some((h) => norm(h) === norm(path));
+}
+
+/** Links that aren't to a hidden page. */
+export function visibleLinks<T extends { path: string }>(links: T[]): T[] {
+  return links.filter((l) => !isHidden(l.path));
+}
+
 /** True if a value is still a [bracketed] placeholder or empty. */
 export function isPlaceholder(value: string): boolean {
   return value.trim() === "" || value.trim().startsWith("[");

@@ -1,8 +1,9 @@
 ---
 import { site } from "../content/site";
-import { coupleNames, href } from "../lib/helpers";
+import { coupleNames, href, visibleLinks } from "../lib/helpers";
 
 const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "") || "/";
+const navItems = visibleLinks(site.nav);
 const isCurrent = (path: string) =>
   path === "/" ? current === "/" : current.startsWith(path.replace(/\/$/, ""));
 ---
@@ -14,7 +15,7 @@ const isCurrent = (path: string) =>
     <nav class="desktop-nav" aria-label="Main">
       <ul>
         {
-          site.nav.map((item) => (
+          navItems.map((item) => (
             <li>
               <a href={href(item.path)} aria-current={isCurrent(item.path) ? "page" : undefined}>
                 {item.label}
@@ -35,7 +36,7 @@ const isCurrent = (path: string) =>
   <nav id="mobile-menu" class="mobile-menu" aria-label="Main" hidden>
     <ul>
       {
-        site.nav.map((item) => (
+        navItems.map((item) => (
           <li>
             <a href={href(item.path)} aria-current={isCurrent(item.path) ? "page" : undefined}>
               {item.label}
